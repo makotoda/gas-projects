@@ -97,10 +97,108 @@ function pasangPemicuInvoice() {
   return pesan;
 }
 
+/* ===========================================================================
+ * Tombol "Ambil invoice Grab": SCREENING dulu, urai belakangan.
+ * Tidak semua receipt dipakai (sebagian sudah dicatat lewat unggah struk), jadi
+ * tombol hanya menampilkan ringkasan (resto, total, waktu) dari teks email —
+ * tanpa Gemini, hitungan detik. Admin memilih Abaikan atau Detail; Detail
+ * mengurai dengan regex (InvoiceRegex.js) dan baru menawarkan Gemini kalau
+ * hasilnya tidak seimbang.
+ * ======================================================================== */
+
+function bacaTerprosesInvoice_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(INVOICE_PROP_TERPROSES) || '[]'); }
+  catch (e) { return []; }
+}
+function tandaiInvoiceSelesai_(ids) {
+  const terproses = bacaTerprosesInvoice_();
+  ids.forEach(id => { if (terproses.indexOf(id) < 0) terproses.push(id); });
+  PropertiesService.getScriptProperties()
+    .setProperty(INVOICE_PROP_TERPROSES, JSON.stringify(terproses.slice(-INVOICE_SIMPAN_TERPROSES)));
+}
+
+/** Email receipt Grab milik Gmail ini (bukan sembarang ID pesan dari klien anonim). */
+function emailReceiptGrab_(id) {
+  let msg = null;
+  try { msg = GmailApp.getMessageById(String(id || '')); } catch (e) {}
+  if (!msg || !/Your Grab E-Receipt/i.test(msg.getSubject())) throw new Error('Email receipt tidak ditemukan.');
+  return msg;
+}
+
 /**
- * Tombol "Ambil invoice Grab" di Kodomo: jemput sekarang tanpa menunggu jadwal.
+ * Daftar receipt GrabFood 7 hari terakhir yang belum diputuskan. Yang Pesanan
+ * ID-nya sudah ada di sheet Pesanan (sudah diunggah/diambil) dan email non-pesanan
+ * (mis. tip pengemudi) ditandai selesai dan tidak tampil lagi.
+ * Balikan { kandidat: [{ id, pesananId, resto, total, waktu, luarJam }] } terbaru dulu.
+ */
+function screeningInvoice() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('INVOICE_SCREENING')) throw new Error('Email baru saja dicek. Coba lagi beberapa detik lagi.');
+  cache.put('INVOICE_SCREENING', '1', 10);
+
+  const props = PropertiesService.getScriptProperties();
+  const mulaiStr = props.getProperty(INVOICE_PROP_MULAI);
+  const mulai = mulaiStr ? new Date(mulaiStr) : new Date(0);
+  const sudah = {};
+  bacaTerprosesInvoice_().forEach(id => { sudah[id] = true; });
+  const sheet = getSheet_(SHEET_PESANAN);
+  const ada = {};
+  if (sheet.getLastRow() >= 2) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues().forEach(r => { ada[String(r[0]).trim()] = true; });
+  }
+
+  const threads = GmailApp.search(INVOICE_GMAIL_KUERI, 0, 30);
+  const kandidat = [], selesai = [];
+  (threads.length ? GmailApp.getMessagesForThreads(threads) : []).forEach(list => list.forEach(msg => {
+    const id = msg.getId();
+    if (sudah[id] || msg.getDate() < mulai) return;
+    const r = ringkasReceiptGrab_(msg.getPlainBody());
+    if (!r || ada[r.pesananId]) { selesai.push(id); return; } // bukan pesanan / sudah tercatat
+    kandidat.push({ id: id, pesananId: r.pesananId, resto: r.resto, total: r.total,
+      waktu: r.waktu || Utilities.formatDate(msg.getDate(), INVOICE_JADWAL.zona, 'dd MMM yy HH:mm'),
+      t: msg.getDate().getTime(), luarJam: !dalamJamKerja_(msg.getDate()) && !emailTerusan_(msg) });
+  }));
+  if (selesai.length) tandaiInvoiceSelesai_(selesai);
+  kandidat.sort((a, b) => b.t - a.t);
+  return { kandidat: kandidat };
+}
+
+/** Admin tidak memakai receipt ini → sembunyikan dari screening seterusnya. */
+function abaikanInvoiceEmail(id) {
+  emailReceiptGrab_(id);
+  tandaiInvoiceSelesai_([String(id)]);
+  return { ok: true };
+}
+
+/**
+ * Urai satu receipt lalu simpan sebagai pesanan 'menunggu' (siap dibagi).
+ * pakaiGemini=false → regex; tidak seimbang → { ok:false, masalah } supaya admin
+ * bisa memilih Gemini. pakaiGemini=true → Gemini (dengan baca ulang otomatis).
+ * Berhasil → { ok:true, pesanan, data }.
+ */
+function detailInvoiceEmail(id, pakaiGemini) {
+  const msg = emailReceiptGrab_(id);
+  const teks = String(msg.getPlainBody() || '');
+  let detail;
+  if (pakaiGemini) {
+    detail = bacaInvoiceGemini_([{ text: 'Teks email e-receipt:\n\n' + teks.slice(0, 20000) }]);
+  } else {
+    detail = uraiReceiptGrab_(teks);
+    if (!detail) throw new Error('Email ini bukan receipt pesanan GrabFood.');
+    const masalah = periksaPesanan_(detail);
+    if (masalah.length) return { ok: false, masalah: masalah };
+    detail.sumber = 'grab';
+  }
+  const pesanan = simpanPesananMenunggu_(detail);
+  tandaiInvoiceSelesai_([msg.getId()]);
+  return { ok: true, pesanan: pesanan, data: getDashboardData() };
+}
+
+/**
+ * Penjemputan penuh lama (semua receipt jam kerja langsung dibaca Gemini).
+ * Kini hanya dipakai "Baca ulang" invoice gagal; tombol memakai screeningInvoice.
  * Dibatasi sekali per menit — web app ini bisa dibuka siapa saja tanpa login,
- * jadi jangan biarkan tombol ini dipakai menghabiskan kuota Gemini.
+ * jadi jangan biarkan dipakai menghabiskan kuota Gemini.
  */
 function jemputInvoiceSekarang() {
   return jemputManual_(false);

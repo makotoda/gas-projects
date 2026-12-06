@@ -27,7 +27,6 @@ function doPost(e) {
     p = JSON.parse(e.postData.contents) || {};
     hasil = p.aksi === 'saldo' ? saldoDariWa_(p)
       : p.aksi === 'tanya' ? tanyaDariWa_(p)
-      : p.aksi === 'contohInvoice' ? contohInvoiceSementara_(p)
       : topUpDariWa_(p);
   } catch (err) {
     hasil = { ok: false, error: err.message };
@@ -272,18 +271,4 @@ function pasangBotWa() {
   getSheet_(SHEET_ANGGOTA).getRange(1, WA_KOLOM_NOMOR).setValue('WA').setFontWeight('bold');
   console.log('Isi KODOMO_TOKEN di .env bot dengan: ' + token);
   return token;
-}
-
-/** SEMENTARA (dihapus setelah parser regex invoice selesai): teks asli receipt Grab terbaru untuk contoh. */
-function contohInvoiceSementara_(p) {
-  cekTokenWa_(p);
-  const kueri = INVOICE_GMAIL_KUERI.replace(/newer_than:\d+d/, 'newer_than:45d');
-  const threads = GmailApp.search(kueri, 0, 12);
-  const pesan = threads.length ? GmailApp.getMessagesForThreads(threads) : [];
-  const hasil = [];
-  pesan.forEach(list => list.forEach(m => {
-    if (hasil.length < 12) hasil.push({ id: m.getId(), tanggal: m.getDate().toISOString(), dari: m.getFrom(),
-      subjek: m.getSubject(), teks: String(m.getPlainBody() || '').slice(0, 20000) });
-  }));
-  return { ok: true, jumlah: hasil.length, email: hasil };
 }

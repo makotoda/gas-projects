@@ -396,45 +396,80 @@
   });
 
   /* ---- Unggah invoice ---- */
-  /* ---- Ambil invoice dari email sekarang (tanpa menunggu jadwal Sen–Kam 15.00) ---- */
-  // Satu kalimat dari ringkasan server (PesananEmail.js) — tiap hasil disebut,
-  // jangan sampai klik berakhir "tidak terjadi apa-apa" tanpa penjelasan.
-  function pesanJemputInvoice_(r, menunggu, gagalLama) {
-    const bagian = [];
-    if (r.baru) bagian.push(`${r.baru} invoice Grab baru masuk ✓`);
-    if (r.ditunda) bagian.push(`${r.ditunda} tertunda — server Google penuh, coba lagi 1–2 menit`);
-    if (r.gagal) bagian.push(`${r.gagal} gagal dibaca — lihat peringatan`);
-    if (r.luarJam) bagian.push(`${r.luarJam} order di luar jam kerja (Sen–Kam 07.00–15.00) tidak diambil otomatis — catat lewat unggah screenshot`);
-    if (!bagian.length) bagian.push(menunggu ? 'Tidak ada invoice baru — ada yang masih menunggu dibagi.'
-      : 'Tidak ada invoice Grab baru dalam 7 hari terakhir.');
-    return {
-      teks: bagian.join(' · '),
-      jenis: !r.baru && (r.ditunda || r.gagal) ? 'err' : 'ok',
-      buka: !!(r.baru || r.gagal || menunggu || gagalLama)
-    };
+  /* ---- Ambil invoice dari email: SCREENING dulu (tanpa Gemini), urai belakangan ---- */
+  // Tidak semua receipt dipakai (sebagian sudah dicatat lewat unggah struk): admin
+  // melihat ringkasan (resto, total, waktu), lalu Abaikan atau Detail. Detail mengurai
+  // dengan regex; kalau tak seimbang, baru ditawarkan baca pakai Gemini (PesananEmail.js).
+  let kandidatEmail = [];
+
+  function tampilScreeningPsn_() {
+    psnAktif = null;
+    $('pesananJudul').textContent = '📧 Receipt Grab di Email';
+    $('psnBagi').hidden = true;
+    $('psnDaftar').hidden = false;
+    $('psnDaftar').innerHTML = (kandidatEmail.length
+      ? '<div class="psn-info">Receipt 7 hari terakhir yang belum dicatat. <b>Detail</b> untuk membagi, ' +
+        '<b>Abaikan</b> kalau tidak dipakai (mis. sudah dicatat lewat unggah struk).</div>' +
+        kandidatEmail.map(k => `
+        <div class="psn-item psn-email" data-id="${esc(k.id)}">
+          <b>${esc(k.resto)}${k.luarJam ? '<span class="psn-label">luar jam kerja</span>' : ''}</b>
+          <span class="psn-tot">${fmt(k.total)}</span>
+          <small>${esc(k.waktu)} · ${esc(k.pesananId)}</small>
+          ${k.masalah ? `<div class="psn-masalah">Hasil urai tidak seimbang: ${esc(k.masalah)}</div>` : ''}
+          <div class="psn-aksi">
+            <button type="button" data-aksi="abaikan">Abaikan</button>
+            <button type="button" data-aksi="detail">${k.masalah ? '✨ Baca pakai Gemini' : 'Detail'}</button>
+          </div>
+        </div>`).join('')
+      : '<div class="empty">Tidak ada receipt Grab baru di email 7 hari terakhir.</div>') +
+      (dataPesanan.length || dataInvoiceGagal.length
+        ? '<button type="button" class="psn-unggah" id="psnKePesanan">📥 Lihat pesanan yang menunggu dibagi</button>' : '');
+    const ke = $('psnKePesanan');
+    if (ke) ke.addEventListener('click', tampilDaftarPsn_);
+    $('psnDaftar').querySelectorAll('.psn-email button').forEach(b => b.addEventListener('click', () => {
+      const id = b.closest('.psn-email').dataset.id;
+      const k = kandidatEmail.find(x => x.id === id);
+      if (!k) return;
+      b.closest('.psn-aksi').querySelectorAll('button').forEach(x => { x.disabled = true; });
+      if (b.dataset.aksi === 'abaikan') {
+        kandidatEmail = kandidatEmail.filter(x => x.id !== id); // optimistis
+        tampilScreeningPsn_();
+        google.script.run
+          .withSuccessHandler(() => {}) // sudah hilang dari daftar (optimistis)
+          .withFailureHandler(err => { toast(err.message || 'Gagal mengabaikan.', 'err'); kandidatEmail.push(k); tampilScreeningPsn_(); })
+          .abaikanInvoiceEmail(id);
+        return;
+      }
+      const pakaiGemini = !!k.masalah;
+      b.textContent = pakaiGemini ? 'Gemini membaca…' : 'Mengurai…';
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) { k.masalah = res.masalah.join('; '); tampilScreeningPsn_(); return; }
+          kandidatEmail = kandidatEmail.filter(x => x.id !== id);
+          render(res.data);
+          toast(`${res.pesanan.resto} siap dibagi ✓`, 'ok');
+          bukaBagi_(res.pesanan);
+        })
+        .withFailureHandler(err => { toast(err.message || 'Gagal membaca receipt.', 'err', 7000); tampilScreeningPsn_(); })
+        .detailInvoiceEmail(id, pakaiGemini);
+    }));
   }
 
   $('ambilInvoiceBtn').addEventListener('click', () => {
     const btn = $('ambilInvoiceBtn');
     const label = btn.textContent;
     btn.disabled = true;
-    // Tiap invoice baru dibaca Gemini (bisa puluhan detik) — tampilkan detik berjalan
-    // supaya jelas masih bekerja, bukan macet.
-    const t0 = Date.now();
-    const detak = () => { btn.textContent = `📧 Mengecek email… ${Math.round((Date.now() - t0) / 1000)} dtk`; };
-    detak();
-    const jam = setInterval(detak, 1000);
-    const selesai = () => { clearInterval(jam); btn.disabled = false; btn.textContent = label; };
+    btn.textContent = '📧 Mengecek email…';
+    const selesai = () => { btn.disabled = false; btn.textContent = label; };
     google.script.run
       .withSuccessHandler(res => {
         selesai();
-        if (res.data) render(res.data); // null = tidak ada yang berubah di server
-        const pesan = pesanJemputInvoice_(res.ringkas || {}, dataPesanan.length, dataInvoiceGagal.length);
-        toast(pesan.teks, pesan.jenis, 7000);
-        if (pesan.buka) bukaPesananModal_();
+        kandidatEmail = res.kandidat || [];
+        tampilScreeningPsn_();
+        $('pesananModal').classList.add('show');
       })
       .withFailureHandler(err => { selesai(); toast(err.message || 'Gagal mengecek email.', 'err', 7000); })
-      .jemputInvoiceSekarang();
+      .screeningInvoice();
   });
 
   /* ---- Unggah screenshot invoice manual (cadangan) ---- */

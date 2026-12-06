@@ -251,24 +251,41 @@ const cek = (nama, syarat, detail) => {
     rpcGf && rpcGf.fn === 'parseStrukGofood' && Array.isArray(rpcGf.args[0]) && rpcGf.args[0].length === 2 &&
     rpcGf.args[0].every(g => g.base64 && /^image\//.test(g.mime)), rpcGf && rpcGf.fn);
   await page.evaluate(() => document.getElementById('pesananModal').classList.remove('show'));
-  await page.evaluate(() => {
-    window.__balas = { jemputInvoiceSekarang: { ringkas: { baru: 0, ditunda: 1, luarJam: 2 }, data: null } };
-    window.__tunda = 4000;
-  });
+  // Ambil invoice Grab: SCREENING dulu (tanpa Gemini) → Abaikan / Detail (regex) → Gemini bila tak seimbang.
+  const KANDIDAT = [
+    { id: 'm1', pesananId: 'A-X1', resto: 'Fore Coffee - Ciledug', total: 80680, waktu: '05 Dec 26 09:10', luarJam: false },
+    { id: 'm2', pesananId: 'A-X2', resto: 'Sambel Judes', total: 43720, waktu: '05 Dec 26 19:02', luarJam: true }];
+  await page.evaluate(k => { window.__balas = { screeningInvoice: { kandidat: k } }; window.__rpcs = []; }, KANDIDAT);
   await page.click('#ambilInvoiceBtn');
-  await page.waitForTimeout(1500);
-  cek('selama mengecek: tombol menampilkan detik berjalan',
-    /Mengecek email… [1-9]\d* dtk/.test(await page.textContent('#ambilInvoiceBtn')), await page.textContent('#ambilInvoiceBtn'));
-  await page.waitForTimeout(3000);
-  cek('tombol "Ambil invoice Grab" memanggil jemputInvoiceSekarang',
-    (await page.evaluate(() => window.__rpc && window.__rpc.fn)) === 'jemputInvoiceSekarang');
-  const teksJemput = await page.textContent('#toast');
-  cek('hasil tanpa invoice baru tetap dijelaskan (tertunda + luar jam kerja)',
-    /1 tertunda/.test(teksJemput) && /2 order di luar jam kerja/.test(teksJemput), teksJemput);
-  cek('data null dari server tidak merusak halaman', galat.length === 0, galat[0]);
+  await page.waitForTimeout(300);
+  cek('Ambil invoice → screening (bukan baca penuh), daftar receipt tampil',
+    (await page.evaluate(() => window.__rpcs.join())) === 'screeningInvoice' &&
+    (await page.locator('.psn-email').count()) === 2 && /Receipt Grab/.test(await page.textContent('#pesananJudul')));
+  cek('order luar jam kerja diberi label', /luar jam kerja/.test(await page.textContent('.psn-email[data-id="m2"]')));
+  await page.click('.psn-email[data-id="m2"] [data-aksi="abaikan"]');
+  await page.waitForTimeout(100);
+  const rpcAbai = await page.evaluate(() => window.__rpc);
+  cek('Abaikan → abaikanInvoiceEmail(id) & langsung hilang dari daftar',
+    rpcAbai.fn === 'abaikanInvoiceEmail' && rpcAbai.args[0] === 'm2' && (await page.locator('.psn-email').count()) === 1);
+  await page.evaluate(() => { window.__balas = { detailInvoiceEmail: { ok: false, masalah: ['menu + biaya − diskon = 1, padahal total 2'] } }; });
+  await page.click('.psn-email[data-id="m1"] [data-aksi="detail"]');
+  await page.waitForTimeout(200);
+  const rpcDet = await page.evaluate(() => window.__rpc);
+  cek('Detail → urai regex dulu (pakaiGemini=false)', rpcDet.fn === 'detailInvoiceEmail' && rpcDet.args.join() === 'm1,false');
+  cek('regex tak seimbang → masalah ditampilkan + opsi Gemini',
+    /tidak seimbang/.test(await page.textContent('.psn-email[data-id="m1"]')) &&
+    /Gemini/.test(await page.textContent('.psn-email[data-id="m1"] [data-aksi="detail"]')));
+  await page.evaluate(([p, data]) => { window.__balas = { detailInvoiceEmail: { ok: true, pesanan: p, data } }; },
+    [DATA.pesanan[0], DATA]);
+  await page.click('.psn-email[data-id="m1"] [data-aksi="detail"]');
+  await page.waitForTimeout(300);
+  const rpcGem = await page.evaluate(() => window.__rpc);
+  cek('opsi Gemini → detailInvoiceEmail(id, true)', rpcGem.fn === 'detailInvoiceEmail' && rpcGem.args.join() === 'm1,true');
+  cek('berhasil → langsung ke layar bagi pesanan', await page.isVisible('#psnBagi'));
+  cek('alur screening tanpa galat JS', galat.length === 0, galat[0]);
   await page.evaluate(() => {
     window.__balas = {}; window.__tunda = 0;
-    document.getElementById('pesananModal').classList.remove('show'); // terbuka karena ada pesanan menunggu
+    document.getElementById('pesananModal').classList.remove('show');
   });
 
   // Mode admin: daftar top-up ber-PIN (TopUp.js adminDaftarTopUp / adminPutuskanTopUp)
