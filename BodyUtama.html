@@ -62,8 +62,6 @@
       <div class="header-right">
         <button type="button" class="sound-btn" id="tutorialBtn" title="Bantuan (ulangi tur)" aria-label="Bantuan"><svg class="ik" aria-hidden="true"><use href="#ik-bantuan"/></svg></button>
         <button type="button" class="sound-btn" id="themeBtn"><svg class="ik" aria-hidden="true"><use href="#ik-bulan"/></svg></button>
-        <button type="button" class="sound-btn" id="soundBtn" title="Suara efek" aria-label="Suara efek"><svg class="ik" aria-hidden="true"><use href="#ik-suara"/></svg></button>
-        <button type="button" class="sound-btn" id="adminBtn" title="Mode admin" aria-label="Mode admin"><svg class="ik" aria-hidden="true"><use href="#ik-gembok"/></svg></button>
       </div>
     </div>
   </header>
@@ -100,61 +98,6 @@
       <!-- Top-up yang menunggu notifikasi bank (JsStruk → renderTopUpMenunggu). -->
       <div class="topup-menunggu" id="topupMenunggu" hidden></div>
 
-      <h2><span class="bar"></span>Catat Amalan</h2>
-
-      <div id="namaField">
-        <label for="nama" id="namaLabel">Nama</label>
-        <select id="nama">
-          <option value="">Pilih nama…</option>
-        </select>
-      </div>
-
-      <div class="kas-field" id="kasField">
-        <label>Nominal infaq otomatis tiap catat dosa (kosong / 0 = tidak ikut)</label>
-        <div class="kas-list" id="kasList"></div>
-      </div>
-
-      <label>Tipe amalan</label>
-      <div class="toggle" id="toggle">
-        <div class="slider"></div>
-        <button type="button" class="active" data-tipe="Pahala">Pahala</button>
-        <button type="button" data-tipe="Dosa">Dosa</button>
-        <button type="button" data-tipe="Transfer">Transfer</button>
-        <button type="button" data-tipe="Traktir">Traktir</button>
-        <button type="button" data-tipe="Kas">Kas</button>
-      </div>
-
-      <div class="tujuan-field" id="tujuanField">
-        <label for="tujuan">Transfer pahala ke</label>
-        <select id="tujuan">
-          <option value="">Pilih nama tujuan…</option>
-        </select>
-      </div>
-
-      <!-- Traktir: yang traktir (Nama di atas) dapat Pahala total, tiap yang
-           ditraktir dapat Dosa porsinya — lihat JsTraktir. -->
-      <div class="tujuan-field traktir-field" id="traktirField">
-        <label id="traktirLabel">Yang ditraktir <span style="font-weight:400">(buka grup, ketuk nama)</span></label>
-        <div class="traktir-grupan" id="traktirChips" role="group" aria-labelledby="traktirLabel"></div>
-        <div class="kas-list traktir-list">
-          <label class="kas-semua"><span class="kas-nama">Sama untuk semua</span>
-            <input type="number" inputmode="numeric" min="0" step="500" id="traktirSama" placeholder="mis. 25000"></label>
-          <div id="traktirBaris"></div>
-        </div>
-        <div class="traktir-total" id="traktirTotal" aria-live="polite"></div>
-      </div>
-
-      <div id="umumField">
-        <div id="nominalField">
-          <label for="nominal">Nominal</label>
-          <input type="text" id="nominal" inputmode="numeric" autocomplete="off" placeholder="Contoh: 5.000">
-        </div>
-
-        <label for="keterangan">Keterangan <span style="font-weight:400">(opsional)</span></label>
-        <input type="text" id="keterangan" maxlength="120" placeholder="Contoh: traktir kopi tim">
-      </div>
-
-      <button class="submit-btn" id="submitBtn">Simpan catatan</button>
       <div class="aksi-unggah">
         <!-- Satu pintu untuk tagihan makan bersama; sumbernya dipilih di #tagihanModal. -->
         <button class="music-btn tagihan-btn" id="tagihanBtn" type="button"><svg class="ik" aria-hidden="true"><use href="#ik-struk"/></svg><span>Tambah tagihan bersama</span></button>
@@ -165,6 +108,70 @@
           <span class="ar">›</span>
         </button>
       </div>
+      <!-- Form manual = cadangan, dilipat: kebanyakan orang cukup upload bukti
+           transfer atau tambah tagihan di atas. Status buka diingat (JsInti). -->
+      <details class="catat" id="catatLipat">
+        <summary>
+          <span class="catat-judul">Catat manual</span>
+          <span class="catat-sub">Pahala · Dosa · Transfer · Traktir · Kas</span>
+        </summary>
+        <div class="catat-isi">
+
+          <div id="namaField">
+            <label for="nama" id="namaLabel">Nama</label>
+            <select id="nama">
+              <option value="">Pilih nama…</option>
+            </select>
+          </div>
+
+          <div class="kas-field" id="kasField">
+            <label>Nominal infaq otomatis tiap catat dosa (kosong / 0 = tidak ikut)</label>
+            <div class="kas-list" id="kasList"></div>
+          </div>
+
+          <label>Tipe amalan</label>
+          <div class="toggle" id="toggle">
+            <div class="slider"></div>
+            <button type="button" class="active" data-tipe="Pahala">Pahala</button>
+            <button type="button" data-tipe="Dosa">Dosa</button>
+            <button type="button" data-tipe="Transfer">Transfer</button>
+            <button type="button" data-tipe="Traktir">Traktir</button>
+            <button type="button" data-tipe="Kas">Kas</button>
+          </div>
+
+          <div class="tujuan-field" id="tujuanField">
+            <label for="tujuan">Transfer pahala ke</label>
+            <select id="tujuan">
+              <option value="">Pilih nama tujuan…</option>
+            </select>
+          </div>
+
+          <!-- Traktir: yang traktir (Nama di atas) dapat Pahala total, tiap yang
+               ditraktir dapat Dosa porsinya — lihat JsTraktir. -->
+          <div class="tujuan-field traktir-field" id="traktirField">
+            <label id="traktirLabel">Yang ditraktir <span style="font-weight:400">(buka grup, ketuk nama)</span></label>
+            <div class="traktir-grupan" id="traktirChips" role="group" aria-labelledby="traktirLabel"></div>
+            <div class="kas-list traktir-list">
+              <label class="kas-semua"><span class="kas-nama">Sama untuk semua</span>
+                <input type="number" inputmode="numeric" min="0" step="500" id="traktirSama" placeholder="mis. 25000"></label>
+              <div id="traktirBaris"></div>
+            </div>
+            <div class="traktir-total" id="traktirTotal" aria-live="polite"></div>
+          </div>
+
+          <div id="umumField">
+            <div id="nominalField">
+              <label for="nominal">Nominal</label>
+              <input type="text" id="nominal" inputmode="numeric" autocomplete="off" placeholder="Contoh: 5.000">
+            </div>
+
+            <label for="keterangan">Keterangan <span style="font-weight:400">(opsional)</span></label>
+            <input type="text" id="keterangan" maxlength="120" placeholder="Contoh: traktir kopi tim">
+          </div>
+
+          <button class="submit-btn" id="submitBtn">Simpan catatan</button>
+        </div>
+      </details>
       <input type="file" id="strukFile" accept="image/*" multiple style="display:none">
       <input type="file" id="invoiceFile" accept="image/*" style="display:none">
       <input type="file" id="gofoodFile" accept="image/*" multiple style="display:none">
@@ -191,6 +198,12 @@
   <section class="ayat-sec">
     <figure class="ayat" id="ayatKutip"></figure>
   </section>
+
+  <!-- Pengaturan yang jarang dipakai: di kaki, bukan berderet di header. -->
+  <footer class="kaki">
+    <button type="button" class="kaki-btn" id="soundBtn" aria-pressed="true"><svg class="ik" aria-hidden="true"><use href="#ik-suara"/></svg><span>Suara efek: aktif</span></button>
+    <button type="button" class="kaki-btn" id="adminBtn"><svg class="ik" aria-hidden="true"><use href="#ik-gembok"/></svg><span>Mode admin</span></button>
+  </footer>
 </div>
 
 <div id="statModal">

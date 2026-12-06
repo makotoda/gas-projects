@@ -94,6 +94,8 @@ const cek = (nama, syarat, detail) => {
   });
   await page.reload();
   await page.waitForTimeout(2000);
+  cek('form catat manual terlipat secara default', !(await page.isVisible('#submitBtn')));
+  await page.click('#catatLipat summary');
 
   cek('halaman termuat tanpa galat JS', galat.length === 0, galat[0]);
   cek('dasbor pertama dipanggil',

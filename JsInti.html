@@ -94,6 +94,12 @@
     nominalInput.setSelectionRange(nominalInput.value.length, nominalInput.value.length);
   });
 
+  // Form "Catat manual" dilipat sebagai cadangan; status buka diingat per perangkat.
+  try { $('catatLipat').open = localStorage.getItem('kodomoCatat') === '1'; } catch (e) {}
+  $('catatLipat').addEventListener('toggle', () => {
+    try { localStorage.setItem('kodomoCatat', $('catatLipat').open ? '1' : ''); } catch (e) {}
+  });
+
   /* ---- Toggle Pahala / Dosa / Transfer / Kas ---- */
   const toggle = $('toggle');
   toggle.querySelectorAll('button').forEach(btn => {

@@ -2,7 +2,6 @@
   .orb {
     position: fixed;
     border-radius: 50%;
-    filter: blur(90px);
     opacity: .55;
     z-index: 0;
     pointer-events: none;
@@ -24,39 +23,10 @@
     * { transition: none !important; }
   }
 
-  /* Saat pinch-zoom dalam (visualViewport.scale besar), semua efek blur
-     dimatikan sementara: blur dirasterisasi ulang pada resolusi zoom, dan
-     biaya memorinya naik kuadratik — di iPhone WebKit sampai mematikan
-     halaman ("Can't open this page"), di Android frame reload berulang.
-     Class dipasang/dicabut oleh listener visualViewport di script.
-     CATATAN: hanya bekerja saat dibuka langsung — di dalam embed Google
-     Sites zoom terjadi pada halaman induk dan tak terdeteksi dari iframe,
-     karena itu ada juga aturan permanen untuk layar sentuh di bawah. */
-  body.zoom-dalam .orb { display: none; }
-  body.zoom-dalam header, body.zoom-dalam .card, body.zoom-dalam .stat,
-  body.zoom-dalam .modal-card, body.zoom-dalam #statModal, body.zoom-dalam #rekModal,
-  body.zoom-dalam #laporanModal, body.zoom-dalam #strukModal, body.zoom-dalam #kopdosModal, body.zoom-dalam #tagihanModal,
-  body.zoom-dalam #transferAdminModal, body.zoom-dalam #pesananModal, body.zoom-dalam #adminModal,
-  body.zoom-dalam #loader.overlay, body.zoom-dalam #toast,
-  body.zoom-dalam #tutorialOverlay, body.zoom-dalam #tutorialTooltip {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  /* Perangkat mobile/layar sentuh: blur dimatikan PERMANEN. Di embed Google
-     Sites pinch-zoom tak terdeteksi (lihat catatan di atas), jadi baseline
-     memori GPU harus rendah sejak awal. Kartu tetap semi-transparan
-     (var(--glass)) — yang hilang hanya efek kaca buram; orb tetap tampil
-     karena radial-gradient-nya sudah lembut tanpa filter blur. */
-  @media (max-width: 900px), (pointer: coarse) {
-    .orb { filter: none; opacity: .4; }
-    header, .card, .stat, .modal-card, #statModal, #rekModal,
-    #laporanModal, #strukModal, #kopdosModal, #tagihanModal, #transferAdminModal, #pesananModal, #adminModal, #loader.overlay, #toast,
-    #tutorialOverlay, #tutorialTooltip {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-  }
+  /* Tanpa efek kaca buram (backdrop-filter) di semua layar: mahal di GPU,
+     sempat mematikan halaman saat pinch-zoom di iPhone, dan gaya "template".
+     Permukaan cukup var(--glass) semi-transparan. */
+  @media (max-width: 900px), (pointer: coarse) { .orb { opacity: .4; } }
 
   .wrap {
     position: relative;
@@ -76,8 +46,6 @@
     background: var(--glass);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
   }
   .brand { display: flex; align-items: center; gap: 14px; }
   .logo {
@@ -233,8 +201,6 @@
     background: var(--glass);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     position: relative;
     overflow: hidden;
     cursor: pointer;
@@ -266,8 +232,6 @@
     background: var(--glass);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
     padding: 24px;
     /* Grid item default min-width:auto — konten nowrap (mis. keterangan
        riwayat) bisa memaksa kolom melebar melebihi layar di mobile. */
@@ -458,6 +422,26 @@
   .traktir-list { max-height: none; }
   .traktir-total { margin-top: 8px; font-size: 13px; color: var(--muted); }
   .traktir-total b { color: var(--text); }
+  /* Form "Catat manual" dilipat */
+  .catat { margin-top: 14px; border-top: 1px solid var(--border-soft); }
+  .catat summary {
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px;
+    min-height: 44px; padding: 14px 24px 2px 2px; position: relative;
+    cursor: pointer; list-style: none;
+  }
+  .catat summary::-webkit-details-marker { display: none; }
+  .catat summary::after { content: '›'; position: absolute; right: 4px; top: 12px; font-size: 18px; color: var(--muted); transition: transform .2s; }
+  .catat[open] summary::after { transform: rotate(90deg); }
+  .catat-judul { font-size: 16px; font-weight: 600; }
+  .catat-sub { font-size: 12px; color: var(--muted); }
+  .catat-isi { padding-bottom: 4px; }
+  .kaki { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 18px 0 8px; }
+  .kaki-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+    font: inherit; font-size: 13px; color: var(--muted);
+    background: none; border: none; border-radius: 10px; cursor: pointer;
+  }
+  .kaki-btn:hover { color: var(--text); background: var(--glass); }
   @keyframes slideIn {
     from { opacity: 0; transform: translateY(-8px); }
     to   { opacity: 1; transform: translateY(0); }
