@@ -41,7 +41,7 @@
       `<div class="lap-title">${esc(r.bulanLabel)}</div>` +
       `<div class="lap-entity">${esc(r.nama)}</div>` +
       `<div class="lap-sub">Kodomo — Koperasi Dosa Mako</div></div>` +
-      (r.tipe === 'kas' ? '<div class="lap-ava">💰</div>' : avaLapHtml(r.nama, r.foto)) +
+      (r.tipe === 'kas' ? '<div class="lap-ava">' + ikon('dompet') + '</div>' : avaLapHtml(r.nama, r.foto)) +
       `</div>`;
   }
 

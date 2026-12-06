@@ -1,5 +1,5 @@
   /* ---- Tema: gelap / terang, berputar saat tombol diklik ----
-     Label tombol menunjukkan tema TUJUAN (berikutnya), bukan tema aktif.
+     Ikon tombol menunjukkan tema AKTIF; title/aria-label menyebut tujuannya.
      Tema kemerdekaan (Merah Putih / 'mp') dinonaktifkan karena sudah lewat Agustus. */
   function siapkanHujanBendera_() {
     const wadah = $('benderaHujan');
@@ -8,7 +8,8 @@
   // siapkanHujanBendera_(); // Dinonaktifkan di luar Agustus
 
   const TEMA_URUT = ['dark', 'light'];
-  const TEMA_LABEL = { dark: '🌙 Gelap', light: '☀️ Terang' };
+  const TEMA_IKON = { dark: 'bulan', light: 'matahari' };
+  const TEMA_NAMA = { dark: 'gelap', light: 'terang' };
   const themeBtn = $('themeBtn');
   let temaAktif = 'dark';
 
@@ -17,7 +18,10 @@
     document.body.classList.remove('mp');
     document.body.classList.toggle('light', temaAktif === 'light');
     const next = TEMA_URUT[(TEMA_URUT.indexOf(temaAktif) + 1) % TEMA_URUT.length];
-    themeBtn.textContent = TEMA_LABEL[next];
+    // Ikon = tema AKTIF; teks bantu menyebut tujuan ketukan.
+    themeBtn.innerHTML = ikon(TEMA_IKON[temaAktif]);
+    themeBtn.title = 'Tema ' + TEMA_NAMA[temaAktif] + ' — ketuk untuk tema ' + TEMA_NAMA[next];
+    themeBtn.setAttribute('aria-label', themeBtn.title);
     try { localStorage.setItem('kodomoTema', temaAktif); } catch (e) {}
   }
   let temaTersimpan = null;

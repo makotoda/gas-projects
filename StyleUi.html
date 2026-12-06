@@ -234,7 +234,7 @@
   /* ===== Kartu statistik ===== */
   .stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1.5fr repeat(3, 1fr);
     gap: 16px;
     margin-top: 20px;
   }
@@ -524,3 +524,53 @@
     box-shadow: 0 0 14px rgba(139,92,246,.3);
   }
 
+
+  /* ===== Ikon garis (sprite #ik-* di BodyUtama) ===== */
+  .ik {
+    width: 1.15em; height: 1.15em; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+    vertical-align: -.2em;
+  }
+  .tab, .papan-mode button { display: inline-flex; align-items: center; gap: 6px; }
+  .hx-icon.pahala { color: var(--mint); }
+  .hx-icon.dosa { color: var(--rose); }
+  .hx-icon.menunggu, .resto-ikon { color: var(--muted); }
+  .lb-sub .pos { color: var(--mint); }
+  .lb-sub .neg { color: var(--rose); }
+  .admin-warn-icon { color: #f59e0b; }
+  .psn-banner .ik { color: var(--muted); margin-right: 2px; }
+
+  /* ===== Saldo kamu: kartu pertama, sebelum total global ===== */
+  .saya {
+    padding: 18px 22px;
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  }
+  .saya-label {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted);
+  }
+  .saya select {
+    width: auto; padding: 4px 8px;
+    font-size: 12.5px; text-transform: none; letter-spacing: 0;
+    border-radius: 999px;
+    -webkit-appearance: auto; appearance: auto;
+  }
+  .saya > select { margin-top: 6px; padding: 8px 12px; }
+  .saya-nilai { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; line-height: 1.1; }
+  .saya-nilai.pos { color: var(--mint); }
+  .saya-nilai.neg { color: var(--rose); }
+  .saya-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* ===== Tambah tagihan bersama: satu judul, tiga sumber berjajar ===== */
+  .tagihan-judul { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .tagihan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tagihan-grid .music-btn {
+    flex-direction: column; justify-content: center; gap: 5px;
+    padding: 10px 6px; border-radius: 14px;
+    white-space: normal; text-align: center; line-height: 1.2;
+  }
+  .tagihan-grid .ik { width: 20px; height: 20px; }

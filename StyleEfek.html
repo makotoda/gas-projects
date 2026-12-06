@@ -29,13 +29,14 @@
     display: grid; place-items: center;
     width: 38px; height: 38px;
     font-size: 16px;
+    color: var(--muted);
     background: var(--glass);
     border: 1px solid var(--border-soft);
     border-radius: 999px;
     cursor: pointer;
     transition: transform .15s, border-color .2s;
   }
-  .sound-btn:hover { transform: scale(1.08); border-color: var(--violet); }
+  .sound-btn:hover { transform: scale(1.08); border-color: var(--violet); color: var(--text); }
   .header-right { display: flex; align-items: center; gap: 10px; }
 
   /* ===== Loading & toast ===== */
@@ -211,13 +212,22 @@
   @media (max-width: 900px) {
     .main { grid-template-columns: 1fr; }
     .stats { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .saya { grid-column: 1 / -1; }
     .stat { padding: 16px; }
     .stat .value { font-size: 22px; }
     .lb-expand-inner { margin-left: 14px; }
   }
   @media (max-width: 560px) {
-    .stats { grid-template-columns: 1fr; }
+    /* Total global = info sekunder: tetap 3 kolom ringkas, tidak menumpuk
+       setinggi layar di bawah kartu "Saldo kamu". */
+    .stat { padding: 12px; }
+    .stat .label { font-size: 10px; letter-spacing: .8px; }
+    .stat .value { font-size: 16px; margin-top: 4px; }
+    .saya-nilai { font-size: 30px; }
     header { flex-direction: column; align-items: flex-start; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 0 4px 2px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: none; }
     .toggle button { font-size: 12px; }
   }
 

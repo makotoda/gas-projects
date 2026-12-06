@@ -21,7 +21,7 @@
     const kelas = h.menunggu ? 'menunggu' : isDosa ? 'dosa' : 'pahala';
     return `
     <div class="hx-row${mini ? ' mini' : ''}${h.menunggu ? ' menunggu' : ''}">
-      <div class="hx-icon ${kelas}">${h.menunggu ? '⏳' : isDosa ? '🔥' : '✨'}</div>
+      <div class="hx-icon ${kelas}">${ikon(h.menunggu ? 'jam' : isDosa ? 'minus' : 'plus')}</div>
       <div class="hx-main">
         <div class="hx-title">${mini ? (h.menunggu ? 'Top-up' : esc(h.tipe)) : esc(h.nama)}${h.menunggu
           ? ' <span class="hx-tunda">Menunggu persetujuan admin</span>' : ''}</div>
@@ -50,7 +50,7 @@
     const potongan = list.slice(expandHalaman * PANEL_PER_SLIDE, (expandHalaman + 1) * PANEL_PER_SLIDE);
 
     const toggle = adaKas
-      ? `<button class="kas-toggle" type="button">${sembunyikanKas ? '💰 Tampilkan infaq KAS' : '🙈 Sembunyikan infaq KAS'}</button>`
+      ? `<button class="kas-toggle" type="button">${sembunyikanKas ? 'Tampilkan infaq KAS' : 'Sembunyikan infaq KAS'}</button>`
       : '';
     const pager = slide > 1
       ? `<div class="lb-pager">
@@ -114,7 +114,7 @@
           </div>
           <div>
             <div class="lb-saldo ${neg ? 'neg' : 'pos'}" data-angka="saldo">${neg ? '−' : '+'}${fmt(Math.abs(o.saldo))}</div>
-            <div class="lb-sub">✨ <span data-angka="pahala">${fmt(o.pahala)}</span> · 🔥 <span data-angka="dosa">${fmt(o.dosa)}</span></div>
+            <div class="lb-sub"><span class="pos">+<span data-angka="pahala">${fmt(o.pahala)}</span></span> · <span class="neg">−<span data-angka="dosa">${fmt(o.dosa)}</span></span></div>
           </div>
         </div>
         <div class="lb-expand"><div>
@@ -135,8 +135,31 @@
   let modePapan = 'gelembung';
   try { modePapan = localStorage.getItem('kodomoPapan') === 'daftar' ? 'daftar' : 'gelembung'; } catch (e) {}
 
+  /* ---- Kartu "Saldo kamu" (paling atas): nama dipilih sekali, diingat di perangkat ---- */
+  let namaSaya = '';
+  try { namaSaya = localStorage.getItem('kodomoSaya') || ''; } catch (e) {}
+  function renderSaya_() {
+    const el = $('sayaCard');
+    const urut = (dataLeaderboard || []).filter(o => o.nama !== KAS_NAMA).sort((a, b) => b.saldo - a.saldo);
+    const i = urut.findIndex(o => o.nama === namaSaya);
+    const o = urut[i];
+    const pilih = `<select id="sayaPilih" aria-label="Pilih namamu"><option value="">${o ? 'Ganti…' : 'Pilih namamu…'}</option>` +
+      urut.map(x => `<option value="${esc(x.nama)}"${x === o ? ' selected' : ''}>${esc(x.nama)}</option>`).join('') + '</select>';
+    el.innerHTML = o
+      ? `<div class="saya-label">Saldo kamu ${pilih}</div>
+        <div class="saya-nilai ${o.saldo < 0 ? 'neg' : 'pos'}">${o.saldo < 0 ? '−' : '+'}${fmt(Math.abs(o.saldo))}</div>
+        <div class="saya-sub">Peringkat ${i + 1} dari ${urut.length}${o.saldo < 0 ? ' · yuk dilunasi' : ''}</div>`
+      : `<div class="saya-label">Saldo kamu</div>
+        <div class="saya-sub">Pilih namamu sekali — saldomu langsung tampil di sini tiap buka Kodomo.</div>${pilih}`;
+    $('sayaPilih').addEventListener('change', e => {
+      namaSaya = e.target.value;
+      try { localStorage.setItem('kodomoSaya', namaSaya); } catch (err) {}
+      renderSaya_();
+    });
+  }
+
   function modePapanHtml_() {
-    return `<div class="papan-mode" role="tablist">${[['gelembung', '🫧 Gelembung'], ['daftar', '☰ Daftar']]
+    return `<div class="papan-mode" role="tablist">${[['gelembung', ikon('gelembung') + 'Gelembung'], ['daftar', ikon('daftar') + 'Daftar']]
       .map(([m, label]) => `<button type="button" data-mode="${m}"${modePapan === m ? ' class="aktif"' : ''}>${label}</button>`)
       .join('')}</div>`;
   }
@@ -189,20 +212,20 @@
   /* ---- Render leaderboard utama (tab 🏆 Leaderboard, tanpa anggota Gold) ---- */
   function renderLeaderboard() {
     renderBoard_($('viewLeaderboard'), dataLeaderboard.filter(o => !isGold_(o)),
-      'Belum ada catatan. Mulai catat amalan pertama! ✨');
+      'Belum ada catatan. Mulai catat amalan pertama!');
   }
 
   /* ---- Render leaderboard Gold (tab 🥇 Gold) ---- */
   function renderGoldBoard() {
     renderBoard_($('viewGold'), dataLeaderboard.filter(isGold_),
-      'Belum ada anggota Gold. ✨');
+      'Belum ada anggota Gold.');
   }
 
   /* ---- Render leaderboard infaq kas (tab 💰 Kas) ---- */
   function renderKasBoard() {
     const el = $('viewKas');
     if (!dataKas.leaderboard.length) {
-      el.innerHTML = '<div class="empty">Belum ada infaq ke KAS. Jadilah yang pertama! 💰</div>';
+      el.innerHTML = '<div class="empty">Belum ada infaq ke KAS. Jadilah yang pertama!</div>';
       return;
     }
     const ranksKas = computeRanks(dataKas.leaderboard, o => o.total);
@@ -225,7 +248,7 @@
     const el = $('viewResto');
     if (!dataResto.length) {
       el.innerHTML = '<div class="empty">Belum ada data resto. Butuh minimal 10 transaksi ' +
-        'dengan keterangan yang sama sebelum sebuah tempat makan dikenali. 🍜</div>';
+        'dengan keterangan yang sama sebelum sebuah tempat makan dikenali.</div>';
       return;
     }
     const maxRata = Math.max(...dataResto.map(o => o.rata), 1);
@@ -237,7 +260,7 @@
       <div class="lb-item resto-item${open ? ' open' : ''}" data-nama="${esc(o.nama)}">
         <div class="lb-row">
           <div class="rank${rank <= 3 ? ' r' + rank : ''}">${rank}</div>
-          <div class="resto-ikon">🍜</div>
+          <div class="resto-ikon">${ikon('sendok')}</div>
           <div>
             <div class="lb-name">${esc(o.nama)} <span class="chev">▼</span></div>
             <div class="lb-meter"><i style="width:${pct}%"></i></div>
@@ -276,9 +299,9 @@
 
   /* ---- Modal leaderboard per statistik (klik kartu Total ...) ---- */
   const statMeta = {
-    pahala: { title: '✨ Leaderboard Pahala' },
-    dosa:   { title: '🔥 Leaderboard Dosa' },
-    kas:    { title: '💰 Riwayat KAS' }
+    pahala: { title: 'Leaderboard Pahala' },
+    dosa:   { title: 'Leaderboard Dosa' },
+    kas:    { title: 'Riwayat KAS' }
   };
   const PER_SLIDE = 5;
   let modalMetric = null;

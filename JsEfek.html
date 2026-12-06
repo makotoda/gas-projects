@@ -100,7 +100,7 @@
   $('soundBtn').addEventListener('click', e => {
     e.stopPropagation();
     soundOn = !soundOn;
-    $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    $('soundBtn').innerHTML = ikon(soundOn ? 'suara' : 'bisu');
   });
 
   // Suara koin disintesis via WebAudio — tanpa file eksternal

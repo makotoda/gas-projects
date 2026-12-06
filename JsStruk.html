@@ -152,7 +152,7 @@
       tutupLoader();
       bentukBarisStruk_(rows);
       const isTopup = strukMode === 'transfer';
-      $('strukTitle').textContent = isTopup ? '🏦 Konfirmasi Top-up' : '📷 Konfirmasi Struk';
+      $('strukTitle').textContent = isTopup ? 'Konfirmasi Top-up' : 'Konfirmasi Struk';
       $('strukDesc').textContent = isTopup
         ? 'Cocokkan nama pengirim & nominal, lalu simpan sebagai Pahala (top-up).'
         : 'Cocokkan nama & nominal tiap orang, lalu simpan sebagai Dosa. Baris yang namanya kosong tidak akan disimpan.';
@@ -248,7 +248,7 @@
           const masuk = res.hasil.filter(h => h !== 'menunggu').length;
           const tunggu = res.hasil.length - masuk;
           if (tunggu && !masuk) {
-            toast('Bukti tersimpan ⏳ — saldo masuk setelah dikonfirmasi (notifikasi bank atau admin).', 'ok');
+            toast('Bukti tersimpan — saldo masuk setelah dikonfirmasi (notifikasi bank atau admin).', 'ok');
             return;
           }
           toast(res.hasil.indexOf('terverifikasi') >= 0
@@ -294,7 +294,7 @@
     const el = $('topupMenunggu');
     el.hidden = !dataTopUpMenunggu.length;
     if (!dataTopUpMenunggu.length) { el.innerHTML = ''; return; }
-    el.innerHTML = `<b>⏳ ${dataTopUpMenunggu.length} top-up menunggu konfirmasi</b>` +
+    el.innerHTML = `<b>${ikon('jam')} ${dataTopUpMenunggu.length} top-up menunggu konfirmasi</b>` +
       dataTopUpMenunggu.map(t =>
         `<div><span>${esc(t.nama)}</span><span>${fmt(t.nominal)}</span><small>${esc(t.waktu)}</small></div>`).join('') +
       '<p>Saldo masuk begitu dikonfirmasi notifikasi bank atau disetujui admin.</p>';

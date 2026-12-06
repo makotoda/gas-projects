@@ -144,8 +144,8 @@
     const n = dataPesanan.length, g = dataInvoiceGagal.length;
     $('pesananBanner').hidden = n === 0 && g === 0;
     const bagian = [];
-    if (n) bagian.push(`📥 <b>${n}</b> pesanan menunggu dibagi`);
-    if (g) bagian.push(`⚠️ <b>${g}</b> invoice email gagal dibaca`);
+    if (n) bagian.push(`${ikon('masuk')} <b>${n}</b> pesanan menunggu dibagi`);
+    if (g) bagian.push(`${ikon('peringatan')} <b>${g}</b> invoice email gagal dibaca`);
     $('pesananTeks').innerHTML = bagian.join(' · ');
     // Modal terbuka di tampilan daftar → segarkan; pesanan aktif yang sudah
     // tidak menunggu lagi (dicatat dari perangkat lain) → kembali ke daftar.
@@ -162,14 +162,14 @@
   }
 
   function tampilDaftarPsn_() {
-    $('pesananJudul').textContent = '📥 Pesanan Masuk';
+    $('pesananJudul').textContent = 'Pesanan Masuk';
     $('psnBagi').hidden = true;
     $('psnDaftar').hidden = false;
     // Invoice email yang gagal dibaca otomatis: jangan sampai hilang senyap —
     // admin perlu tahu ada order yang harus diunggah manual.
     const gagal = dataInvoiceGagal.length ? `
       <div class="psn-gagal">
-        <b>⚠️ Invoice email yang gagal dibaca otomatis</b>
+        <b>Invoice email yang gagal dibaca otomatis</b>
         ${dataInvoiceGagal.map(x => `<div><span>${esc(x.waktu)}</span> — ${esc(x.alasan)}</div>`).join('')}
         <p>Coba baca ulang otomatis, atau unggah screenshot invoice-nya lewat tautan di bawah.</p>
         <button type="button" id="psnBacaUlang">↻ Baca ulang</button>
@@ -184,7 +184,7 @@
         </button>`).join('')
       : '<div class="empty">Tidak ada pesanan yang menunggu.</div>') +
       // Jalan cadangan kalau email tidak terbaca otomatis / belum datang.
-      '<button type="button" class="psn-unggah" id="psnUnggahManual">🧾 Unggah screenshot invoice secara manual</button>';
+      '<button type="button" class="psn-unggah" id="psnUnggahManual">Unggah screenshot invoice secara manual</button>';
     $('psnUnggahManual').addEventListener('click', () => $('invoiceFile').click());
     const tutupGagal = $('psnTutupGagal');
     if (tutupGagal) tutupGagal.addEventListener('click', () => {
@@ -226,7 +226,7 @@
     drafPesanan_(p);
     $('psnDaftar').hidden = true;
     $('psnBagi').hidden = false;
-    $('pesananJudul').textContent = '🧾 Bagi Pesanan';
+    $('pesananJudul').textContent = 'Bagi Pesanan';
     $('psnKembali').style.visibility = dataPesanan.length > 1 ? '' : 'hidden';
     resetAbaikan_();
     renderBagi_();
@@ -404,7 +404,7 @@
 
   function tampilScreeningPsn_() {
     psnAktif = null;
-    $('pesananJudul').textContent = '📧 Receipt Grab di Email';
+    $('pesananJudul').textContent = 'Receipt Grab di Email';
     $('psnBagi').hidden = true;
     $('psnDaftar').hidden = false;
     $('psnDaftar').innerHTML = (kandidatEmail.length
@@ -418,12 +418,12 @@
           ${k.masalah ? `<div class="psn-masalah">Hasil urai tidak seimbang: ${esc(k.masalah)}</div>` : ''}
           <div class="psn-aksi">
             <button type="button" data-aksi="abaikan">Abaikan</button>
-            <button type="button" data-aksi="detail">${k.masalah ? '✨ Baca pakai Gemini' : 'Detail'}</button>
+            <button type="button" data-aksi="detail">${k.masalah ? 'Baca pakai Gemini' : 'Detail'}</button>
           </div>
         </div>`).join('')
       : '<div class="empty">Tidak ada receipt Grab baru di email 7 hari terakhir.</div>') +
       (dataPesanan.length || dataInvoiceGagal.length
-        ? '<button type="button" class="psn-unggah" id="psnKePesanan">📥 Lihat pesanan yang menunggu dibagi</button>' : '');
+        ? '<button type="button" class="psn-unggah" id="psnKePesanan">Lihat pesanan yang menunggu dibagi</button>' : '');
     const ke = $('psnKePesanan');
     if (ke) ke.addEventListener('click', tampilDaftarPsn_);
     $('psnDaftar').querySelectorAll('.psn-email button').forEach(b => b.addEventListener('click', () => {
@@ -457,10 +457,10 @@
 
   $('ambilInvoiceBtn').addEventListener('click', () => {
     const btn = $('ambilInvoiceBtn');
-    const label = btn.textContent;
+    const label = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = '📧 Mengecek email…';
-    const selesai = () => { btn.disabled = false; btn.textContent = label; };
+    btn.innerHTML = ikon('surat') + '<span>Mengecek…</span>';
+    const selesai = () => { btn.disabled = false; btn.innerHTML = label; };
     google.script.run
       .withSuccessHandler(res => {
         selesai();

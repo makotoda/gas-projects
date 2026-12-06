@@ -22,7 +22,7 @@
     email: ['ok', '✓ Terkonfirmasi email bank'],
     manual: ['ok', '✓ Disetujui manual'],
     ditolak: ['tolak', '✕ Ditolak'],
-    menunggu: ['tunggu', '⏳ Menunggu']
+    menunggu: ['tunggu', 'Menunggu']
   };
 
   function tampilMasukAdm_() {
@@ -42,14 +42,14 @@
     const isi = admFilter === 'menunggu' ? menunggu : admDaftar;
     if (!isi.length) {
       $('admDaftar').innerHTML = `<p class="adm-kosong">${admFilter === 'menunggu'
-        ? 'Tidak ada top-up yang menunggu. 🎉' : 'Belum ada top-up 30 hari terakhir.'}</p>`;
+        ? 'Tidak ada top-up yang menunggu.' : 'Belum ada top-up 30 hari terakhir.'}</p>`;
       return;
     }
     $('admDaftar').innerHTML = isi.map(t => {
       const [kelas, label] = ADM_STATUS[t.status] || ADM_STATUS.menunggu;
       const n = t.notifikasi;
       const bukti = n
-        ? `<div class="adm-bukti">📧 ${esc(n.bank || 'Bank')} · dari <b>${esc(n.pengirim || '?')}</b> · ${esc(n.waktu)}</div>`
+        ? `<div class="adm-bukti">${esc(n.bank || 'Bank')} · dari <b>${esc(n.pengirim || '?')}</b> · ${esc(n.waktu)}</div>`
         : '';
       const aksi = t.status !== 'menunggu' ? '' : `
         <div class="adm-tombol">

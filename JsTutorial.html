@@ -2,40 +2,40 @@
   let currentTutorialStep = 0;
   const tutorialSteps = [
     {
-      title: "Selamat Datang di Kodomo! 🏆",
+      title: "Selamat Datang di Kodomo!",
       desc: "Kodomo (Koperasi Dosa Mako) itu aplikasi buat nyatet saldo (pahala) dan hutang (dosa) buat semeton Bimas Hindu. Kalo masih ga paham atau bingung, ikutin aja lah pokoknya. Gasss!!",
       targetId: null
     },
     {
-      title: "Menu Atas ⚙️",
-      desc: "Deretan tombol di pojok kanan atas ini isinya:<br><br>• <strong>❓ Bantuan</strong> — muterin ulang tutorial ini kapan aja.<br>• <strong>☀️ Terang / 🌙 Gelap</strong> — ganti tema terang atau gelap, sesuai selera mata.<br>• <strong>🏦 Rekening</strong> — liat &amp; salin nomor rekening buat transfer beneran ke KAS/admin.<br>• <strong>📄 Laporan</strong> — unduh laporan bulanan (PDF) per orang atau KAS, gaya statement bank.<br>• <strong>🛒 Kopdos Merah Putih</strong> — katalog belanja koperasi; totalnya langsung tercatat jadi dosa (tanpa potongan infaq KAS).<br>• <strong>🔊</strong> — nyalain atau matiin efek suara.",
+      title: "Menu Atas",
+      desc: "Deretan tombol di pojok kanan atas ini isinya:<br><br>• <strong>Rekening</strong> — liat &amp; salin nomor rekening buat transfer beneran ke KAS/admin.<br>• <strong>Laporan</strong> — unduh laporan bulanan (PDF) per orang atau KAS, gaya statement bank.<br>• <strong>Kopdos</strong> — katalog belanja koperasi; totalnya langsung tercatat jadi dosa (tanpa potongan infaq KAS).<br>• Ikon bulat: <strong>?</strong> ngulang tutorial ini, <strong>bulan/matahari</strong> ganti tema, <strong>speaker</strong> nyalain/matiin efek suara, <strong>gembok</strong> mode admin.",
       targetId: "headerControls"
     },
     {
-      title: "Statistik Kumulatif 📊",
+      title: "Statistik Kumulatif",
       desc: "Ini papan informasi aja, sih. Tapi kalo diklik, nanti keliatan deh daftar penghuni surga dan neraka (sementara yaa wkwk).",
       targetId: "statsContainer"
     },
     {
-      title: "Catat Amalan ✍️",
+      title: "Catat Amalan",
       desc: "Nah ini yang paling penting. Ini buat rekam semua transaksi. Kalo antum abis bayar makanan, atau mau top up saldo (pahala) biar ga bolak-balik transfer nantinya, pilihnya yang pahala. Pilih dosa cuma kalo antum memang niatnya abis makan dikumpulin dulu utangnya, which is gapapa but thanks udah bantu ngurangin kerjaan ana untuk nyatet utang antum.<br><br>Nah kalau transfer, itu fitur buat ngirim saldo (pahala) ke semeton lain. Misal kelen berdua ada transaksi (gelap misalnya), daripada transfer, mending input aja di mari.<br><br><strong>TAPI paling gampang:</strong> kalo antum udah TF beneran (top up saldo atau bayar utang), ga usah ngisi form ini sama sekali — pencet aja tombol hijau <strong>\"Sudah transfer? Upload buktinya\"</strong> di paling atas, foto/screenshot bukti TF-nya, beres. Nama sama nominalnya kebaca otomatis.",
       targetId: "formCard"
     },
     {
-      title: "Papan Peringkat 🏆",
+      title: "Papan Peringkat",
       desc: "Ga perlu dijelasin ga, sih? Intinya kalo mau dilihat dunia, top up sebanyak-banyaknya wkwk. Kalo namanya diklik, nanti bisa liat transaksi terakhir manusia itu (bisa hide infaq KAS & geser slide).",
       targetId: "boardCard",
       action: () => activateTab("leaderboard")
     },
     {
-      title: "Riwayat Buku Amal 🕐",
+      title: "Riwayat Buku Amal",
       desc: "Ini buku amalan besarnya. Disini ada 30 transaksi terakhir. Kalo mau ngurek-ngurek dosa lama, boleh hubungin admin pencatat amal.",
       targetId: "boardCard",
       action: () => activateTab("riwayat")
     },
     {
-      title: "Siap Memulai! 🎉",
-      desc: "Tur selesai! Sudah paham kan sejauh ini~~~ ?  Klik tombol <strong>❓ Bantuan</strong> kalo kamu segabut itu untuk ngulang tutorial unfaedah ini dari awal. Oke, sudah siap berdosa hari ini?",
+      title: "Siap Memulai!",
+      desc: "Tur selesai! Sudah paham kan sejauh ini~~~ ?  Klik tombol <strong>?</strong> di pojok kanan atas kalo kamu segabut itu untuk ngulang tutorial unfaedah ini dari awal. Oke, sudah siap berdosa hari ini?",
       targetId: null
     }
   ];
