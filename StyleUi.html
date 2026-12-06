@@ -35,7 +35,7 @@
   body.zoom-dalam .orb { display: none; }
   body.zoom-dalam header, body.zoom-dalam .card, body.zoom-dalam .stat,
   body.zoom-dalam .modal-card, body.zoom-dalam #statModal, body.zoom-dalam #rekModal,
-  body.zoom-dalam #laporanModal, body.zoom-dalam #strukModal, body.zoom-dalam #kopdosModal,
+  body.zoom-dalam #laporanModal, body.zoom-dalam #strukModal, body.zoom-dalam #kopdosModal, body.zoom-dalam #tagihanModal,
   body.zoom-dalam #transferAdminModal, body.zoom-dalam #pesananModal, body.zoom-dalam #adminModal,
   body.zoom-dalam #loader.overlay, body.zoom-dalam #toast,
   body.zoom-dalam #tutorialOverlay, body.zoom-dalam #tutorialTooltip {
@@ -51,7 +51,7 @@
   @media (max-width: 900px), (pointer: coarse) {
     .orb { filter: none; opacity: .4; }
     header, .card, .stat, .modal-card, #statModal, #rekModal,
-    #laporanModal, #strukModal, #kopdosModal, #transferAdminModal, #pesananModal, #adminModal, #loader.overlay, #toast,
+    #laporanModal, #strukModal, #kopdosModal, #tagihanModal, #transferAdminModal, #pesananModal, #adminModal, #loader.overlay, #toast,
     #tutorialOverlay, #tutorialTooltip {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
@@ -538,13 +538,23 @@
   .saya-sub { font-size: 13px; color: var(--muted); }
 
   /* ===== Tambah tagihan bersama: satu judul, tiga sumber berjajar ===== */
-  .tagihan-judul { margin-top: 10px; font-size: 12px; color: var(--muted); }
-  .tagihan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .tagihan-grid .music-btn {
-    flex-direction: column; justify-content: center; gap: 5px;
-    padding: 10px 2px; border-radius: 14px;
-    background: none; border-color: transparent;
-    white-space: normal; text-align: center; line-height: 1.2;
+  /* Tombol sekunder di bawah "Simpan catatan": selebar form, bukan pil kecil */
+  .tagihan-btn { padding: 11px 14px; border-radius: 14px; font-size: 13px; color: var(--text); }
+  .tagihan-btn:hover { border-color: var(--border); }
+  .tagihan-intro { margin-bottom: 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .tagihan-intro strong { color: var(--text); }
+  .tagihan-opsi { display: grid; gap: 8px; }
+  .tagihan-opsi button {
+    display: grid; grid-template-columns: 22px 1fr; column-gap: 12px; align-items: center;
+    width: 100%; padding: 12px 14px;
+    font: inherit; text-align: left; color: var(--text);
+    background: var(--glass);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    cursor: pointer;
   }
-  .tagihan-grid .ik { width: 20px; height: 20px; }
-  .tagihan-grid .music-btn:hover { background: var(--glass); border-color: var(--border-soft); }
+  .tagihan-opsi button:hover { border-color: var(--border); }
+  .tagihan-opsi button:disabled { opacity: .6; cursor: progress; }
+  .tagihan-opsi .ik { grid-row: 1 / span 2; width: 22px; height: 22px; color: var(--muted); }
+  .tagihan-opsi b { font-size: 14px; font-weight: 600; }
+  .tagihan-opsi small { font-size: 12px; color: var(--muted); }

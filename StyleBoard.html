@@ -194,7 +194,7 @@
   }
   #transferAdminModal .submit-btn { margin-top: 0; }
 
-  #statModal, #rekModal, #laporanModal, #strukModal, #kopdosModal, #transferAdminModal, #pesananModal, #adminModal {
+  #statModal, #rekModal, #laporanModal, #strukModal, #kopdosModal, #tagihanModal, #transferAdminModal, #pesananModal, #adminModal {
     position: fixed; inset: 0;
     display: grid; place-items: center;
     padding: 20px;
@@ -207,12 +207,12 @@
     transition: opacity .25s, visibility 0s .25s;
   }
   #statModal.show, #rekModal.show, #laporanModal.show, #strukModal.show,
-  #kopdosModal.show, #transferAdminModal.show, #pesananModal.show, #adminModal.show { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .25s; }
+  #kopdosModal.show, #tagihanModal.show, #transferAdminModal.show, #pesananModal.show, #adminModal.show { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .25s; }
   /* Kunci scroll halaman utama selagi modal terbuka — tanpa ini, gesture
      scroll di mobile "bocor" ke body di belakang begitu isi modal-card
      lebih tinggi dari viewport, alih-alih men-scroll modal itu sendiri. */
   body:has(#statModal.show, #rekModal.show, #laporanModal.show, #strukModal.show,
-           #kopdosModal.show, #transferAdminModal.show, #pesananModal.show, #adminModal.show) {
+           #kopdosModal.show, #tagihanModal.show, #transferAdminModal.show, #pesananModal.show, #adminModal.show) {
     overflow: hidden;
   }
   .modal-card {

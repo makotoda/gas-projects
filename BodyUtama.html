@@ -140,13 +140,8 @@
 
       <button class="submit-btn" id="submitBtn">Simpan catatan</button>
       <div class="aksi-unggah">
-        <!-- Satu tujuan (tagihan makan bersama), tiga sumber. -->
-        <div class="tagihan-judul">Tambah tagihan bersama</div>
-        <div class="tagihan-grid">
-          <button class="music-btn" id="strukBtn" type="button"><svg class="ik" aria-hidden="true"><use href="#ik-kamera"/></svg><span>Foto struk</span></button>
-          <button class="music-btn" id="ambilInvoiceBtn" type="button"><svg class="ik" aria-hidden="true"><use href="#ik-surat"/></svg><span>Email Grab</span></button>
-          <button class="music-btn" id="gofoodBtn" type="button"><svg class="ik" aria-hidden="true"><use href="#ik-struk"/></svg><span>Struk GoFood</span></button>
-        </div>
+        <!-- Satu pintu untuk tagihan makan bersama; sumbernya dipilih di #tagihanModal. -->
+        <button class="music-btn tagihan-btn" id="tagihanBtn" type="button"><svg class="ik" aria-hidden="true"><use href="#ik-struk"/></svg><span>Tambah tagihan bersama</span></button>
         <!-- Muncul hanya kalau ada pesanan Grab/GoFood yang belum dibagi (JsPesanan) —
              tepat di bawah tombol ambil invoice, tempat admin mencarinya. -->
         <button class="psn-banner" id="pesananBanner" type="button" hidden>
@@ -193,6 +188,24 @@
       <button id="modalPrev" type="button" aria-label="Halaman sebelumnya">‹</button>
       <span id="modalPage"></span>
       <button id="modalNext" type="button" aria-label="Halaman berikutnya">›</button>
+    </div>
+  </div>
+</div>
+
+<div id="tagihanModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Tambah tagihan bersama</h3>
+      <button class="modal-close" id="tagihanClose" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <p class="tagihan-intro">Tagihannya dibaca otomatis, lalu kamu bagi per orang — masing-masing tercatat sebagai <strong>Dosa</strong>.</p>
+    <div class="tagihan-opsi">
+      <button id="strukBtn" type="button"><svg class="ik" aria-hidden="true"><use href="#ik-kamera"/></svg>
+        <b>Foto struk</b><small>Struk kertas dari kasir restoran</small></button>
+      <button id="ambilInvoiceBtn" type="button"><svg class="ik" aria-hidden="true"><use href="#ik-surat"/></svg>
+        <b>Cek email Grab</b><small>Ambil invoice GrabFood dari email</small></button>
+      <button id="gofoodBtn" type="button"><svg class="ik" aria-hidden="true"><use href="#ik-struk"/></svg>
+        <b>Screenshot GoFood</b><small>1–3 screenshot rincian pesanan</small></button>
     </div>
   </div>
 </div>

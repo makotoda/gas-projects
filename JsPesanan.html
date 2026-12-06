@@ -455,17 +455,27 @@
     }));
   }
 
+  /* ---- Satu pintu "Tambah tagihan bersama" → pilih sumber ---- */
+  function tutupTagihan_() { $('tagihanModal').classList.remove('show'); }
+  $('tagihanBtn').addEventListener('click', () => $('tagihanModal').classList.add('show'));
+  $('tagihanClose').addEventListener('click', tutupTagihan_);
+  $('tagihanModal').addEventListener('click', e => { if (e.target === $('tagihanModal')) tutupTagihan_(); });
+  // Pilihan foto: menu ditutup, dialog file & loader yang mengambil alih.
+  // Cek email menutup menu sendiri setelah daftar receipt siap (lihat di bawah).
+  ['strukBtn', 'gofoodBtn'].forEach(id => $(id).addEventListener('click', tutupTagihan_));
+
   $('ambilInvoiceBtn').addEventListener('click', () => {
     const btn = $('ambilInvoiceBtn');
     const label = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = ikon('surat') + '<span>Mengecek…</span>';
+    btn.innerHTML = ikon('surat') + '<b>Mengecek email…</b><small>Mencari invoice GrabFood terbaru</small>';
     const selesai = () => { btn.disabled = false; btn.innerHTML = label; };
     google.script.run
       .withSuccessHandler(res => {
         selesai();
         kandidatEmail = res.kandidat || [];
         tampilScreeningPsn_();
+        tutupTagihan_();
         $('pesananModal').classList.add('show');
       })
       .withFailureHandler(err => { selesai(); toast(err.message || 'Gagal mengecek email.', 'err', 7000); })

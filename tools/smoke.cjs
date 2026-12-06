@@ -256,6 +256,7 @@ const cek = (nama, syarat, detail) => {
     { id: 'm1', pesananId: 'A-X1', resto: 'Fore Coffee - Ciledug', total: 80680, waktu: '05 Dec 26 09:10', luarJam: false },
     { id: 'm2', pesananId: 'A-X2', resto: 'Sambel Judes', total: 43720, waktu: '05 Dec 26 19:02', luarJam: true }];
   await page.evaluate(k => { window.__balas = { screeningInvoice: { kandidat: k } }; window.__rpcs = []; }, KANDIDAT);
+  await page.click('#tagihanBtn');
   await page.click('#ambilInvoiceBtn');
   await page.waitForTimeout(300);
   cek('Ambil invoice → screening (bukan baca penuh), daftar receipt tampil',
