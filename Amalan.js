@@ -84,7 +84,8 @@ function submitAmalanBatch(items) {
 
 /**
  * Tulis banyak transaksi (+ baris infaq otomatisnya) ke sheet Transaksi dalam
- * SATU setValues. PEMANGGIL WAJIB SUDAH MEMEGANG script lock — dipisah dari
+ * SATU setValues. Item ber-tanpaInfaq (Dosa "ditraktir") tidak dipotong infaq
+ * otomatis — yang ditraktir tidak memilih belanjanya. PEMANGGIL WAJIB SUDAH MEMEGANG script lock — dipisah dari
  * submitAmalanBatch supaya simpanPesanan (Pesanan.js) bisa menulis baris DAN
  * menandai pesanan "tercatat" di bawah satu lock yang sama.
  * Balikan keterangan baris Dosa, untuk perbaruiRestoOtomatis_ — panggil itu
@@ -103,7 +104,7 @@ function tulisBarisBatch_(items) {
     const ket = String(it.keterangan || '').trim();
     rows.push([now, nama, tipe, nominal, ket]);
     if (tipe === 'Dosa') ketResto.push(ket);
-    rows.push.apply(rows, barisInfaqOtomatis_(now, nama, tipe, ket));
+    if (!it.tanpaInfaq) rows.push.apply(rows, barisInfaqOtomatis_(now, nama, tipe, ket));
   });
   sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, 5).setValues(rows);
   return ketResto;

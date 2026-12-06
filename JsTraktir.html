@@ -4,15 +4,19 @@
      Semua baris disimpan sekali jalan lewat submitAmalanBatch (satu lock),
      menggantikan transfer satu per satu. */
   const traktirPilih = new Map();   // nama → nominal (0 = belum diisi)
+  // Admin bukan anggota di sheet: porsinya cukup menambah Pahala yang traktir
+  // (koperasi jadi berutang ke yang traktir), tanpa baris Dosa untuk admin.
+  const ADMIN_NAMA = 'Mako';
   const traktirSama = () => Math.floor(Number($('traktirSama').value) || 0);
 
   // Chip semua orang kecuali KAS & yang traktir sendiri.
   function renderTraktir_() {
     const penraktir = $('nama').value;
     const orang = dataAnggota.filter(n => n !== KAS_NAMA && n !== penraktir);
+    if (!dataAnggota.includes(ADMIN_NAMA)) orang.push(ADMIN_NAMA);
     [...traktirPilih.keys()].forEach(n => { if (!orang.includes(n)) traktirPilih.delete(n); });
     $('traktirChips').innerHTML = orang.map(n =>
-      `<button type="button" class="traktir-chip" data-nama="${esc(n)}" aria-pressed="${traktirPilih.has(n)}">${esc(n)}</button>`
+      `<button type="button" class="traktir-chip" data-nama="${esc(n)}" aria-pressed="${traktirPilih.has(n)}">${esc(n)}${n === ADMIN_NAMA ? ' <small>admin</small>' : ''}</button>`
     ).join('');
     renderBarisTraktir_();
   }
@@ -76,8 +80,8 @@
     const ket = $('keterangan').value.trim();
     const nama = [...traktirPilih.keys()];
     const total = [...traktirPilih.values()].reduce((a, v) => a + v, 0);
-    const items = [...traktirPilih].map(([n, v]) =>
-      ({ nama: n, tipe: 'Dosa', nominal: v, keterangan: 'Ditraktir ' + penraktir + (ket ? ': ' + ket : '') }));
+    const items = [...traktirPilih].filter(([n]) => !(n === ADMIN_NAMA && !dataAnggota.includes(n))).map(([n, v]) =>
+      ({ nama: n, tipe: 'Dosa', nominal: v, tanpaInfaq: true, keterangan: 'Ditraktir ' + penraktir + (ket ? ': ' + ket : '') }));
     items.push({ nama: penraktir, tipe: 'Pahala', nominal: total,
       keterangan: 'Traktir ' + nama.join(', ') + (ket ? ': ' + ket : '') });
     const saldoSebelum = saldoSaatIni(penraktir);

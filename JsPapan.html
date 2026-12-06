@@ -155,6 +155,8 @@
       namaSaya = e.target.value;
       try { localStorage.setItem('kodomoSaya', namaSaya); } catch (err) {}
       renderSaya_();
+      // Mode Traktir: yang traktir = nama di halaman ini (tanpa perlu muat ulang).
+      if (tipeTerpilih === 'Traktir' && namaSaya) { $('nama').value = namaSaya; renderTraktir_(); }
     });
   }
 
