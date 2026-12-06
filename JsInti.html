@@ -154,3 +154,46 @@
     });
   });
 
+
+  /* ---- Fokus modal (aksesibilitas): saat modal dibuka fokus masuk ke dalamnya,
+     Tab berputar di dalam modal, Escape menutup, dan saat ditutup fokus kembali
+     ke tombol pemicunya. Memantau kelas .show, jadi semua modal ikut tanpa
+     mengubah kode pembuka/penutupnya masing-masing. */
+  (() => {
+    const tumpukan = []; // modal terbuka, paling atas di akhir: { m, asal }
+    const FOKUS = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+    const bisaFokus = m => [...m.querySelectorAll(FOKUS)].filter(e => e.getClientRects().length);
+    const pantau = new MutationObserver(catatan => catatan.forEach(({ target: m }) => {
+      const buka = m.classList.contains('show');
+      const i = tumpukan.findIndex(t => t.m === m);
+      if (buka && i < 0) {
+        tumpukan.push({ m, asal: document.activeElement });
+        if (!m.contains(document.activeElement)) (bisaFokus(m)[0] || m).focus({ preventScroll: true });
+      } else if (!buka && i >= 0) {
+        const asal = tumpukan.splice(i, 1)[0].asal;
+        if (asal && asal !== document.body && document.contains(asal)) asal.focus({ preventScroll: true });
+      }
+    }));
+    document.querySelectorAll('[id$="Modal"]').forEach(m => {
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.tabIndex = -1;
+      pantau.observe(m, { attributes: true, attributeFilter: ['class'] });
+    });
+    document.addEventListener('keydown', e => {
+      const atas = tumpukan[tumpukan.length - 1];
+      if (!atas) return;
+      if (e.key === 'Escape') {
+        const tutup = atas.m.querySelector('.modal-close');
+        if (tutup) { e.preventDefault(); tutup.click(); }
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const el = bisaFokus(atas.m);
+      if (!el.length) return;
+      const awal = el[0], akhir = el[el.length - 1], kini = document.activeElement;
+      if (!atas.m.contains(kini) || kini === atas.m) { e.preventDefault(); (e.shiftKey ? akhir : awal).focus(); }
+      else if (e.shiftKey && kini === awal) { e.preventDefault(); akhir.focus(); }
+      else if (!e.shiftKey && kini === akhir) { e.preventDefault(); awal.focus(); }
+    });
+  })();
