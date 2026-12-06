@@ -311,7 +311,7 @@
   .toggle {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     background: rgba(255,255,255,.05);
     border: 1px solid var(--border-soft);
     border-radius: 14px;
@@ -320,7 +320,7 @@
   .toggle .slider {
     position: absolute;
     top: 4px; bottom: 4px; left: 4px;
-    width: calc((100% - 8px) / 4);
+    width: calc((100% - 8px) / 5);
     border-radius: 10px;
     background: var(--pahala);
     transition: transform .3s cubic-bezier(.4,0,.2,1), background .3s, box-shadow .3s;
@@ -333,8 +333,12 @@
     transform: translateX(200%);
     background: var(--aksen);
   }
-  .toggle.kas .slider {
+  .toggle.traktir .slider {
     transform: translateX(300%);
+    background: var(--aksen);
+  }
+  .toggle.kas .slider {
+    transform: translateX(400%);
     background: var(--kas);
   }
   .toggle button {
@@ -347,7 +351,7 @@
     white-space: nowrap;
   }
   .toggle button.active { color: #06121a; }
-  .toggle.transfer button.active { color: var(--bg); }
+  .toggle.transfer button.active, .toggle.traktir button.active { color: var(--bg); }
   .toggle.kas button.active { color: #1a1200; }
 
   /* Field tujuan transfer */
@@ -421,6 +425,29 @@
     font-weight: 600;
   }
   .kas-list .kas-semua .kas-nama { color: var(--muted); }
+  /* Traktir: chip nama sekali ketuk (bukan dropdown) + nominal per orang */
+  .traktir-kepala { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .traktir-semua {
+    padding: 4px 2px; font: inherit; font-size: 13px; color: var(--muted);
+    background: none; border: none; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .traktir-semua:hover { color: var(--text); }
+  .traktir-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .traktir-chip {
+    padding: 8px 14px;
+    font: inherit; font-size: 13px; font-weight: 500; color: var(--text);
+    background: var(--glass);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .traktir-chip:hover { border-color: var(--border); }
+  .traktir-chip[aria-pressed="true"] { background: var(--aksen); border-color: var(--aksen); color: var(--bg); }
+  body.light .traktir-chip[aria-pressed="true"] { color: #fff; }
+  .traktir-list { max-height: none; }
+  .traktir-total { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .traktir-total b { color: var(--text); }
   @keyframes slideIn {
     from { opacity: 0; transform: translateY(-8px); }
     to   { opacity: 1; transform: translateY(0); }

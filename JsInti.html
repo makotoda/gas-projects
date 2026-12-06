@@ -101,9 +101,15 @@
       toggle.classList.toggle('dosa', tipeTerpilih === 'Dosa');
       toggle.classList.toggle('transfer', tipeTerpilih === 'Transfer');
       toggle.classList.toggle('kas', tipeTerpilih === 'Kas');
+      toggle.classList.toggle('traktir', tipeTerpilih === 'Traktir');
       toggle.querySelectorAll('button').forEach(b =>
         b.classList.toggle('active', b === btn));
       $('tujuanField').classList.toggle('show', tipeTerpilih === 'Transfer');
+      // Traktir: Nama = yang traktir; nominal diisi per orang di traktirField.
+      const isTraktir = tipeTerpilih === 'Traktir';
+      $('traktirField').classList.toggle('show', isTraktir);
+      $('nominalField').style.display = isTraktir ? 'none' : '';
+      $('namaLabel').textContent = isTraktir ? 'Yang traktir' : 'Nama';
       // Mode Kas: atur nominal infaq otomatis per orang — nama tunggal,
       // nominal, dan keterangan form tidak relevan, diganti daftar isian nominal.
       const isKas = tipeTerpilih === 'Kas';
@@ -112,11 +118,17 @@
       $('kasField').classList.toggle('show', isKas);
       $('submitBtn').textContent = labelSubmit();
       refreshNamaOptions();
+      if (isTraktir) {
+        // Default yang traktir = nama di kartu "Saldo kamu".
+        if (!$('nama').value && namaSaya && dataAnggota.includes(namaSaya)) $('nama').value = namaSaya;
+        renderTraktir_();
+      }
     });
   });
 
   // Label tombol simpan mengikuti mode form
-  const labelSubmit = () => tipeTerpilih === 'Kas' ? 'Simpan daftar infaq' : 'Simpan catatan';
+  const labelSubmit = () => tipeTerpilih === 'Kas' ? 'Simpan daftar infaq'
+    : tipeTerpilih === 'Traktir' ? 'Simpan traktiran' : 'Simpan catatan';
 
   // KAS hanya relevan sebagai pelaku Dosa; disaring dari dropdown Nama
   // untuk Pahala & Transfer (lihat catatan di render()).
@@ -125,7 +137,7 @@
     const cur = sel.value;
     sel.innerHTML = (tipeTerpilih === 'Dosa' || tipeTerpilih === 'Pahala') ? namaOptsDenganKas : namaOptsTanpaKas;
     if (cur) {
-      if (cur !== KAS_NAMA || tipeTerpilih !== 'Transfer') {
+      if (cur !== KAS_NAMA || tipeTerpilih === 'Dosa' || tipeTerpilih === 'Pahala') {
         sel.value = cur;
       }
     }

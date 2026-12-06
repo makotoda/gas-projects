@@ -103,7 +103,7 @@
       <h2><span class="bar"></span>Catat Amalan</h2>
 
       <div id="namaField">
-        <label for="nama">Nama</label>
+        <label for="nama" id="namaLabel">Nama</label>
         <select id="nama">
           <option value="">Pilih nama…</option>
         </select>
@@ -120,6 +120,7 @@
         <button type="button" class="active" data-tipe="Pahala">Pahala</button>
         <button type="button" data-tipe="Dosa">Dosa</button>
         <button type="button" data-tipe="Transfer">Transfer</button>
+        <button type="button" data-tipe="Traktir">Traktir</button>
         <button type="button" data-tipe="Kas">Kas</button>
       </div>
 
@@ -130,9 +131,27 @@
         </select>
       </div>
 
+      <!-- Traktir: yang traktir (Nama di atas) dapat Pahala total, tiap yang
+           ditraktir dapat Dosa porsinya — lihat JsTraktir. -->
+      <div class="tujuan-field traktir-field" id="traktirField">
+        <div class="traktir-kepala">
+          <label id="traktirLabel">Yang ditraktir</label>
+          <button type="button" class="traktir-semua" id="traktirSemua">Pilih semua</button>
+        </div>
+        <div class="traktir-chips" id="traktirChips" role="group" aria-labelledby="traktirLabel"></div>
+        <div class="kas-list traktir-list">
+          <label class="kas-semua"><span class="kas-nama">Sama untuk semua</span>
+            <input type="number" inputmode="numeric" min="0" step="500" id="traktirSama" placeholder="mis. 25000"></label>
+          <div id="traktirBaris"></div>
+        </div>
+        <div class="traktir-total" id="traktirTotal" aria-live="polite"></div>
+      </div>
+
       <div id="umumField">
-        <label for="nominal">Nominal</label>
-        <input type="text" id="nominal" inputmode="numeric" autocomplete="off" placeholder="Contoh: 5.000">
+        <div id="nominalField">
+          <label for="nominal">Nominal</label>
+          <input type="text" id="nominal" inputmode="numeric" autocomplete="off" placeholder="Contoh: 5.000">
+        </div>
 
         <label for="keterangan">Keterangan <span style="font-weight:400">(opsional)</span></label>
         <input type="text" id="keterangan" maxlength="120" placeholder="Contoh: traktir kopi tim">

@@ -1,0 +1,118 @@
+  /* ---- Traktir: satu orang membayari beberapa orang sekaligus ----
+     Model sama dengan "Yang traktir" di upload struk: tiap yang ditraktir
+     dapat Dosa sebesar porsinya, yang traktir dapat Pahala sebesar totalnya.
+     Semua baris disimpan sekali jalan lewat submitAmalanBatch (satu lock),
+     menggantikan transfer satu per satu. */
+  const traktirPilih = new Map();   // nama → nominal (0 = belum diisi)
+  const traktirSama = () => Math.floor(Number($('traktirSama').value) || 0);
+
+  // Chip semua orang kecuali KAS & yang traktir sendiri.
+  function renderTraktir_() {
+    const penraktir = $('nama').value;
+    const orang = dataAnggota.filter(n => n !== KAS_NAMA && n !== penraktir);
+    [...traktirPilih.keys()].forEach(n => { if (!orang.includes(n)) traktirPilih.delete(n); });
+    $('traktirChips').innerHTML = orang.map(n =>
+      `<button type="button" class="traktir-chip" data-nama="${esc(n)}" aria-pressed="${traktirPilih.has(n)}">${esc(n)}</button>`
+    ).join('');
+    renderBarisTraktir_();
+  }
+
+  // Baris nominal per orang (urut sesuai urutan dipilih) + total.
+  function renderBarisTraktir_() {
+    $('traktirBaris').innerHTML = [...traktirPilih].map(([n, v]) =>
+      `<label><span class="kas-nama">${esc(n)}</span>` +
+      `<input type="number" inputmode="numeric" min="0" step="500" data-nama="${esc(n)}" value="${v || ''}" placeholder="0"></label>`
+    ).join('');
+    const chip = [...document.querySelectorAll('#traktirChips .traktir-chip')];
+    $('traktirSemua').textContent = chip.length && chip.every(c => traktirPilih.has(c.dataset.nama)) ? 'Batal semua' : 'Pilih semua';
+    totalTraktir_();
+  }
+
+  function totalTraktir_() {
+    const total = [...traktirPilih.values()].reduce((a, v) => a + v, 0);
+    $('traktirTotal').innerHTML = traktirPilih.size
+      ? `${traktirPilih.size} orang · total <b>${fmt(total)}</b> jadi Pahala yang traktir`
+      : 'Ketuk nama yang ditraktir.';
+  }
+
+  $('traktirChips').addEventListener('click', e => {
+    const c = e.target.closest('.traktir-chip');
+    if (!c) return;
+    const n = c.dataset.nama;
+    if (traktirPilih.has(n)) traktirPilih.delete(n); else traktirPilih.set(n, traktirSama());
+    c.setAttribute('aria-pressed', traktirPilih.has(n));
+    renderBarisTraktir_();
+  });
+  $('traktirSemua').addEventListener('click', () => {
+    const chip = [...document.querySelectorAll('#traktirChips .traktir-chip')];
+    const semua = chip.every(c => traktirPilih.has(c.dataset.nama));
+    chip.forEach(c => {
+      if (semua) traktirPilih.delete(c.dataset.nama);
+      else if (!traktirPilih.has(c.dataset.nama)) traktirPilih.set(c.dataset.nama, traktirSama());
+      c.setAttribute('aria-pressed', !semua);
+    });
+    renderBarisTraktir_();
+  });
+  // "Sama untuk semua" menimpa nominal semua yang sudah dipilih.
+  $('traktirSama').addEventListener('input', () => {
+    const v = traktirSama();
+    traktirPilih.forEach((_, n) => traktirPilih.set(n, v));
+    document.querySelectorAll('#traktirBaris input').forEach(i => { i.value = v || ''; });
+    totalTraktir_();
+  });
+  $('traktirBaris').addEventListener('input', e => {
+    const n = e.target.dataset && e.target.dataset.nama;
+    if (n) { traktirPilih.set(n, Math.floor(Number(e.target.value) || 0)); totalTraktir_(); }
+  });
+  $('nama').addEventListener('change', () => { if (tipeTerpilih === 'Traktir') renderTraktir_(); });
+
+  function simpanTraktir_() {
+    const penraktir = $('nama').value;
+    if (!penraktir) return toast('Pilih siapa yang traktir.', 'err');
+    if (!traktirPilih.size) return toast('Ketuk minimal satu nama yang ditraktir.', 'err');
+    const kosong = [...traktirPilih].filter(([, v]) => !(v > 0)).map(([n]) => n);
+    if (kosong.length) return toast('Isi nominal untuk ' + kosong.join(', ') + '.', 'err');
+
+    const ket = $('keterangan').value.trim();
+    const nama = [...traktirPilih.keys()];
+    const total = [...traktirPilih.values()].reduce((a, v) => a + v, 0);
+    const items = [...traktirPilih].map(([n, v]) =>
+      ({ nama: n, tipe: 'Dosa', nominal: v, keterangan: 'Ditraktir ' + penraktir + (ket ? ': ' + ket : '') }));
+    items.push({ nama: penraktir, tipe: 'Pahala', nominal: total,
+      keterangan: 'Traktir ' + nama.join(', ') + (ket ? ': ' + ket : '') });
+    const saldoSebelum = saldoSaatIni(penraktir);
+
+    const btn = $('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan…';
+    const loader = $('loader');
+    if (window.KodomoLogo3D) {
+      loader.classList.add('logo3d');
+      window.KodomoLogo3D.pasang($('loaderLogo'));
+    }
+    loader.classList.add('overlay');
+    loader.classList.remove('hide');
+    const selesai = () => {
+      loader.classList.add('hide');
+      if (window.KodomoLogo3D) window.KodomoLogo3D.keHeader();
+      btn.disabled = false;
+      btn.textContent = labelSubmit();
+    };
+    google.script.run
+      .withSuccessHandler(data => {
+        traktirPilih.clear();
+        $('traktirSama').value = '';
+        render(data);
+        selesai();
+        toast(`Traktiran ${penraktir} untuk ${nama.length} orang (${fmt(total)}) tersimpan ✓`, 'ok');
+        playCoinBurst();
+        umumkanPahala(saldoSebelum, total);
+        const r = btn.getBoundingClientRect();
+        moneyRain(r.left + r.width / 2, r.top + r.height / 2);
+      })
+      .withFailureHandler(err => {
+        selesai();
+        toast(err.message || 'Gagal menyimpan. Coba lagi.', 'err');
+      })
+      .submitAmalanBatch(items);
+  }

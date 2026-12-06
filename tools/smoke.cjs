@@ -333,6 +333,30 @@ const cek = (nama, syarat, detail) => {
     !/Menyimpan/.test(await page.textContent('#admDaftar')) && /Disetujui manual/.test(await page.textContent('#admDaftar')));
   await page.evaluate(() => { window.__tunda = 0; });
 
+  // Traktir: chip nama (tanpa yang traktir & KAS), nominal sama + ubah per orang,
+  // satu submitAmalanBatch: Dosa tiap yang ditraktir + Pahala total yang traktir.
+  await page.evaluate(() => { document.querySelectorAll('.show[id$="Modal"]').forEach(m => m.classList.remove('show')); window.__balas = {}; });
+  await page.click('#toggle [data-tipe="Traktir"]');
+  await page.selectOption('#nama', 'Ochi');
+  await page.dispatchEvent('#nama', 'change');
+  const chipTraktir = await page.$$eval('#traktirChips .traktir-chip', b => b.map(x => x.dataset.nama).join());
+  cek('traktir: chip tanpa yang traktir & KAS', chipTraktir === 'Jana,Kumala', chipTraktir);
+  await page.fill('#traktirSama', '20000');
+  await page.click('#traktirChips [data-nama="Jana"]');
+  await page.click('#traktirChips [data-nama="Kumala"]');
+  await page.fill('#traktirBaris input[data-nama="Kumala"]', '15000');
+  await page.fill('#keterangan', 'kopi');
+  await page.click('#submitBtn');
+  const rpcTr = await page.evaluate(() => window.__rpc);
+  const harap = [
+    { nama: 'Jana', tipe: 'Dosa', nominal: 20000, keterangan: 'Ditraktir Ochi: kopi' },
+    { nama: 'Kumala', tipe: 'Dosa', nominal: 15000, keterangan: 'Ditraktir Ochi: kopi' },
+    { nama: 'Ochi', tipe: 'Pahala', nominal: 35000, keterangan: 'Traktir Jana, Kumala: kopi' }];
+  cek('traktir: satu submitAmalanBatch (Dosa per orang + Pahala total)',
+    rpcTr && rpcTr.fn === 'submitAmalanBatch' && JSON.stringify(rpcTr.args[0]) === JSON.stringify(harap), JSON.stringify(rpcTr && rpcTr.args));
+  await page.waitForTimeout(300);
+  cek('traktir: pilihan dikosongkan setelah tersimpan', (await page.$$('#traktirBaris input')).length === 0);
+
   await browser.close();
   console.log(gagal ? `\n${gagal} pemeriksaan GAGAL` : '\nsemua pemeriksaan lolos');
   process.exit(gagal ? 1 : 0);

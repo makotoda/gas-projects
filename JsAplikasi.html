@@ -46,6 +46,7 @@
     dataKatalog = data.katalog || dataKatalog;
     dataDeret = data.deret || dataDeret;
     dataAnggota = data.anggota || [];
+    renderTraktir_();
     dataBulan = data.bulanList || [];
     dataStrukAlias = data.strukAlias || dataStrukAlias;
     dataPesanan = data.pesanan || [];
@@ -92,6 +93,7 @@
 
   /* ---- Submit ---- */
   $('submitBtn').addEventListener('click', () => {
+    if (tipeTerpilih === 'Traktir') return simpanTraktir_();
     const nama = $('nama').value;
     const tujuan = $('tujuan').value;
     const nominal = nominalValue();
