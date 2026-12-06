@@ -87,7 +87,6 @@ const cek = (nama, syarat, detail) => {
   await page.goto('file://' + berkas);
   await page.evaluate(() => {
     try {
-      localStorage.setItem('kodomoSkipLanding', 'true');
       localStorage.setItem('kodomo_tutorial_seen', 'true');
       localStorage.setItem('kodomoTutorialDone', 'true');
     } catch (e) {}

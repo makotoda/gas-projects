@@ -46,9 +46,9 @@ Repo ini diedit dari banyak tempat. Actions men-deploy setiap push ke `main`, ja
 | `StyleTema` | tema terang, tema Merah Putih, hujan bendera |
 | `StyleUi` | header, tombol, kartu statistik, grid, form, tabs, modal Rekening & Kopdos |
 | `StyleBoard` | leaderboard, riwayat, modal statistik/grafik |
-| `StyleEfek` | trail kursor, hujan uang, loader, toast, pita ayat, responsif |
-| `StyleTutorial` / `StyleLanding` / `StyleLaporan` | tur, landing page, review struk + halaman A4 |
-| `BodyUtama` / `BodyLanding` | markup aplikasi (termasuk semua modal) / landing page |
+| `StyleEfek` | koin perayaan, loader, toast, kutipan ayat, responsif |
+| `StyleTutorial` / `StyleLaporan` | tur, review struk + halaman A4 |
+| `BodyUtama` | markup aplikasi (termasuk semua modal) |
 | `JsInti` | state global, `fmt`/`esc`, animasi angka, input nominal, toggle tipe, modal Rekening |
 | `JsPapan` | tabs, toast, baris riwayat, avatar, panel expand, papan Leaderboard/Gold/Kas/Resto, modal statistik |
 | `JsGrafik` | grafik garis saldo harian (SVG) |
