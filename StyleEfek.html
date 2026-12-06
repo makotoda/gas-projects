@@ -147,9 +147,10 @@
     .ayat-teks { font-size: 16px; }
     /* Total global = info sekunder: tetap 3 kolom ringkas, tidak menumpuk
        setinggi layar di bawah kartu "Saldo kamu". */
-    .stat { padding: 12px; }
+    .stat { padding: 12px 10px; }
     .stat .label { font-size: 11px; letter-spacing: .3px; }
-    .stat .value { font-size: 16px; margin-top: 4px; }
+    /* Ikut lebar layar supaya angka 7 digit (2.724.982) muat utuh di 320–430px */
+    .stat .value { font-size: clamp(12px, 3.9vw, 16px); letter-spacing: -.02em; margin-top: 4px; }
     .saya-nilai { font-size: 30px; }
     header { flex-direction: column; align-items: flex-start; }
     .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 0 4px 2px; }
