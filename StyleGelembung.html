@@ -17,10 +17,7 @@
     position: relative;
     height: 380px;
     overflow: hidden;
-    border-radius: 18px;
-    background:
-      rgba(0,0,0,.28);
-    border: 1px solid var(--border-soft);
+    border-radius: 18px;        /* tanpa latar/bingkai: kartu induk sudah jadi wadahnya */
     touch-action: pan-y;        /* geser vertikal tetap menggulir halaman di HP */
   }
   .bb-petunjuk { margin: 8px 2px 0; font-size: 11px; color: var(--muted); text-align: center; }
@@ -79,9 +76,6 @@
   .bb.kecil .bb-nama { display: none; }
 
   /* Tema terang: wadah terang, gelembung lebih pekat supaya tepi tetap jelas */
-  body.light .bb-wadah {
-    background: rgba(255,255,255,.55);
-  }
   body.light .bb { --c: 3, 105, 161; color: #082f49; }
   body.light .bb.neg { --c: 185, 28, 28; color: #3b0606; }
   body.light .bb.nol { --c: 100, 116, 139; color: #1e293b; }
