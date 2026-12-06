@@ -99,6 +99,25 @@
   $('catatLipat').addEventListener('toggle', () => {
     try { localStorage.setItem('kodomoCatat', $('catatLipat').open ? '1' : ''); } catch (e) {}
   });
+  {
+    const lipat = $('catatLipat'), isi = lipat.querySelector('.catat-isi'); let anim;
+    lipat.querySelector('summary').addEventListener('click', e => {
+      if (!isi.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      e.preventDefault();
+      const dari = anim ? isi.offsetHeight : null; if (anim) anim.cancel();
+      const buka = !lipat.open || lipat.dataset.menutup === '1';
+      lipat.open = true; delete lipat.dataset.menutup;
+      const h = isi.scrollHeight, awal = dari != null ? dari : (buka ? 0 : h);
+      if (!buka) lipat.dataset.menutup = '1';
+      isi.style.overflow = 'hidden';
+      anim = isi.animate({ height: [awal + 'px', (buka ? h : 0) + 'px'], opacity: [buka ? .3 : 1, buka ? 1 : 0] },
+        { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      anim.onfinish = () => {
+        isi.style.overflow = ''; anim = null;
+        if (!buka) { lipat.open = false; delete lipat.dataset.menutup; }
+      };
+    });
+  }
 
   /* ---- Toggle Pahala / Dosa / Transfer / Kas ---- */
   const toggle = $('toggle');

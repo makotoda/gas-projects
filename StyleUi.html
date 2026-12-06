@@ -430,6 +430,7 @@
     cursor: pointer; list-style: none;
   }
   .catat summary::-webkit-details-marker { display: none; }
+  .catat summary:active .catat-judul { opacity: .7; }
   .catat summary::after { content: '›'; position: absolute; right: 4px; top: 12px; font-size: 18px; color: var(--muted); transition: transform .2s; }
   .catat[open] summary::after { transform: rotate(90deg); }
   .catat-judul { font-size: 16px; font-weight: 600; }

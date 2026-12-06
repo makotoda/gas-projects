@@ -359,10 +359,8 @@ function initLandingPage() {
   let skipLp = true;
   try { skipLp = localStorage.getItem('kodomoSkipLanding') !== 'false'; } catch(e) {}
   
-  if (skipLp) {
-    lp.style.display = 'none';
-    return;
-  }
+  if (skipLp) return;
+  lp.style.display = 'flex';
 
   // --- Canvas Neraka (Efek Api Realistis) ---
   const cHell = document.getElementById('canvasHell');

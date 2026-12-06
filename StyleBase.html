@@ -45,6 +45,7 @@
 
   /* Aksesibilitas: cincin fokus untuk keyboard (input punya gaya fokus sendiri),
      dan target sentuh minimal 44px di perangkat layar sentuh. */
+  html { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
   @media (pointer: coarse) {
     .music-btn, .tab, .toggle button, .papan-mode button, .adm-filter button,
