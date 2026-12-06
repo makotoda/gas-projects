@@ -119,91 +119,35 @@
   #toast.ok { border-color: var(--pahala); }
   #toast.err { border-color: var(--dosa); }
 
-  /* ===== Pita ayat: kartu bergerak horizontal, 6 agama =====
-     Gerakannya memakai scroll NATIVE (scrollLeft dinaikkan tiap frame), bukan
-     animasi transform. Dengan begitu menggeser manual jadi gratis: sentuhan,
-     trackpad, dan roda mouse ditangani browser sendiri — tak perlu menunggu
-     pita berjalan sampai kartu yang ingin dibaca lewat.
-     Daftar kartu dirender DUA KALI oleh script; begitu scrollLeft melewati
-     separuh lebar track, angkanya dikurangi separuh sehingga loop tak
-     berujung dan sambungannya tak terlihat (kartunya identik). Jarak
-     antarkartu memakai margin-right (bukan gap) supaya tiap kartu lebarnya
-     seragam — dengan gap, titik separuh meleset setengah gap dan geserannya
-     terlihat meloncat tiap putaran. */
-  /* 20px = jarak yang sama dengan .stats terhadap header, supaya ritme
-     vertikal halaman tetap seragam sekarang pita ini duduk tepat di
-     bawah kartu header. */
-  .ayat-sec { margin-top: 20px; }
-  .ayat-head {
-    display: flex; align-items: center; gap: 10px;
-    margin-bottom: 14px; padding: 0 2px;
-  }
-  .ayat-head .bar { display: none; }
-  .ayat-head h2 {
-    font-size: 18px; font-weight: 600;
-  }
-  .ayat-head span {
-    font-size: 12px; color: var(--muted);
-    margin-left: auto; text-align: right;
-  }
-  .ayat-wrap {
-    position: relative;
-    overflow-x: auto;
-    overflow-y: hidden;
-    /* Jangan sampai geseran mendatar di tepi memicu navigasi "kembali". */
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    /* Batang gulir disembunyikan: ini pita hiasan, bukan daftar yang perlu
-       penunjuk posisi — lagi pula gulirannya tak berujung. */
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    /* Tepi kiri-kanan dilembutkan supaya kartu tidak terpotong mendadak. */
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  }
-  .ayat-wrap::-webkit-scrollbar { display: none; }
-  .ayat-track {
-    display: flex;
-    width: max-content;
-  }
-  .ayat-card {
-    flex: none;
-    width: 296px;
-    margin-right: 14px;
-    padding: 18px 20px 16px;
-    display: flex; flex-direction: column;
-    position: relative;
-    overflow: hidden;
-    background: var(--glass);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius);
-  }
-  .ayat-card::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--ac), transparent);
-  }
-  /* Tanda kutip dekoratif, sengaja sangat samar agar tidak melawan teks. */
-  .ayat-card::after {
-    content: '”';
-    position: absolute; top: 4px; right: 14px;
-    font-family: Georgia, serif; font-size: 62px; line-height: 1;
-    color: var(--ac); opacity: .13; pointer-events: none;
-  }
+  /* ===== Kutipan ayat 6 agama =====
+     Satu kutipan statis, bergiliran harian (bukan karusel berjalan): dibaca
+     utuh, tidak bersaing dengan dasbor, dan tidak makan CPU. Tanpa kotak —
+     tipografi saja, dipisah garis tipis dari konten di atasnya. */
+  .ayat-sec { margin: 28px auto 8px; max-width: 680px; padding: 22px 4px 0; border-top: 1px solid var(--border-soft); }
+  .ayat { margin: 0; text-align: center; }
   .ayat-agama {
     font-size: 11px; font-weight: 600;
-    letter-spacing: 1.6px; text-transform: uppercase;
-    color: var(--ac);
+    letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--muted);
   }
+  .ayat-agama b { color: var(--ac); font-weight: 600; }
   .ayat-teks {
-    font-size: 13px; line-height: 1.68;
-    margin: 10px 0 14px;
-    font-style: italic;
+    margin: 10px 0 12px;
+    font-size: 18px; line-height: 1.6; font-weight: 500;
+    text-wrap: balance;
   }
-  .ayat-sumber {
-    font-size: 12px; color: var(--muted);
-    margin-top: auto;
+  .ayat-kaki {
+    display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap;
+    font-size: 13px; color: var(--muted);
   }
+  .ayat-kaki cite { font-style: normal; }
+  .ayat-lain {
+    padding: 6px 8px;
+    font: inherit; font-size: 13px; color: var(--muted);
+    background: none; border: none; border-radius: 10px; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .ayat-lain:hover { color: var(--text); }
 
   /* ===== Responsif ===== */
   @media (max-width: 900px) {
@@ -215,6 +159,7 @@
     .lb-expand-inner { margin-left: 14px; }
   }
   @media (max-width: 560px) {
+    .ayat-teks { font-size: 16px; }
     /* Total global = info sekunder: tetap 3 kolom ringkas, tidak menumpuk
        setinggi layar di bawah kartu "Saldo kamu". */
     .stat { padding: 12px; }
