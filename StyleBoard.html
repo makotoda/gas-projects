@@ -208,10 +208,11 @@
     -webkit-backdrop-filter: blur(8px);
     z-index: 45;
     opacity: 0; pointer-events: none;
-    transition: opacity .25s;
+    visibility: hidden;          /* tanpa ini tombol modal tersembunyi tetap bisa di-Tab */
+    transition: opacity .25s, visibility 0s .25s;
   }
   #statModal.show, #rekModal.show, #laporanModal.show, #strukModal.show,
-  #kopdosModal.show, #transferAdminModal.show, #pesananModal.show, #adminModal.show { opacity: 1; pointer-events: auto; }
+  #kopdosModal.show, #transferAdminModal.show, #pesananModal.show, #adminModal.show { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .25s; }
   /* Kunci scroll halaman utama selagi modal terbuka — tanpa ini, gesture
      scroll di mobile "bocor" ke body di belakang begitu isi modal-card
      lebih tinggi dari viewport, alih-alih men-scroll modal itu sendiri. */

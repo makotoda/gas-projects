@@ -5,7 +5,7 @@
     --border: rgba(255, 255, 255, 0.14);
     --border-soft: rgba(255, 255, 255, 0.08);
     --text: #f1f0ff;
-    --muted: rgba(226, 224, 255, 0.55);
+    --muted: rgba(226, 224, 255, 0.64);
     --violet: #8b5cf6;
     --cyan: #22d3ee;
     --pink: #f472b6;
@@ -25,3 +25,12 @@
     --radius: 22px;
   }
 
+
+  /* Aksesibilitas: cincin fokus untuk keyboard (input punya gaya fokus sendiri),
+     dan target sentuh minimal 44px di perangkat layar sentuh. */
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  @media (pointer: coarse) {
+    .music-btn, .tab, .toggle button, .papan-mode button, .adm-filter button,
+    .modal-close, #modalPrev, #modalNext { min-height: 44px; }
+    .sound-btn, .modal-close { min-width: 44px; min-height: 44px; }
+  }

@@ -31,8 +31,8 @@
       <button class="music-btn" id="laporanBtn" type="button">📄 Laporan</button>
       <button class="music-btn" id="kopdosBtn" type="button">🛒 Kopdos Merah Putih</button>
       <div class="header-right">
-        <button type="button" class="sound-btn" id="adminBtn" title="Mode admin">🔐</button>
-        <button type="button" class="sound-btn" id="soundBtn" title="Suara efek">🔊</button>
+        <button type="button" class="sound-btn" id="adminBtn" title="Mode admin" aria-label="Mode admin">🔐</button>
+        <button type="button" class="sound-btn" id="soundBtn" title="Suara efek" aria-label="Suara efek">🔊</button>
       </div>
     </div>
   </header>
@@ -51,15 +51,15 @@
   </section>
 
   <section class="stats" id="statsContainer">
-    <div class="stat pahala" data-metric="pahala" role="button">
+    <div class="stat pahala" data-metric="pahala" role="button" tabindex="0">
       <div class="label">Total Pahala</div>
       <div class="value" id="statPahala">0</div>
     </div>
-    <div class="stat dosa" data-metric="dosa" role="button">
+    <div class="stat dosa" data-metric="dosa" role="button" tabindex="0">
       <div class="label">Total Dosa</div>
       <div class="value" id="statDosa">0</div>
     </div>
-    <div class="stat trx" data-metric="kas" role="button">
+    <div class="stat trx" data-metric="kas" role="button" tabindex="0">
       <div class="label">Saldo KAS</div>
       <div class="value" id="statKas">0</div>
     </div>
@@ -157,13 +157,13 @@
   <div class="modal-card" id="statModalCard">
     <div class="modal-head">
       <h3 id="modalTitle"></h3>
-      <button class="modal-close" id="modalClose" type="button">✕</button>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Tutup">✕</button>
     </div>
     <div id="modalList"></div>
     <div class="modal-foot" id="modalFoot">
-      <button id="modalPrev" type="button">‹</button>
+      <button id="modalPrev" type="button" aria-label="Halaman sebelumnya">‹</button>
       <span id="modalPage"></span>
-      <button id="modalNext" type="button">›</button>
+      <button id="modalNext" type="button" aria-label="Halaman berikutnya">›</button>
     </div>
   </div>
 </div>
@@ -172,7 +172,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h3>🛒 Kopdos Merah Putih</h3>
-      <button class="modal-close" id="kopdosClose" type="button">✕</button>
+      <button class="modal-close" id="kopdosClose" type="button" aria-label="Tutup">✕</button>
     </div>
     <div class="kop-intro">Belanja barang koperasi. Total belanja otomatis
       tercatat sebagai <strong>Dosa</strong> atas nama yang dipilih.</div>
@@ -191,7 +191,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h3>🛑 Transfer Butuh Admin</h3>
-      <button class="modal-close" id="transferAdminClose" type="button">✕</button>
+      <button class="modal-close" id="transferAdminClose" type="button" aria-label="Tutup">✕</button>
     </div>
     <div class="admin-warn-icon">⚠️</div>
     <p class="admin-warn-text">
@@ -208,7 +208,7 @@
   <div class="modal-card psn-card">
     <div class="modal-head">
       <h3 id="pesananJudul">📥 Pesanan Masuk</h3>
-      <button class="modal-close" id="pesananClose" type="button">✕</button>
+      <button class="modal-close" id="pesananClose" type="button" aria-label="Tutup">✕</button>
     </div>
 
     <!-- Tampilan 1: daftar pesanan yang menunggu -->
@@ -242,7 +242,7 @@
   <div class="modal-card adm-card">
     <div class="modal-head">
       <h3>🔐 Mode Admin</h3>
-      <button class="modal-close" id="adminClose" type="button">✕</button>
+      <button class="modal-close" id="adminClose" type="button" aria-label="Tutup">✕</button>
     </div>
 
     <form id="admMasuk" autocomplete="off">
@@ -269,7 +269,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h3>🏦 Rekening</h3>
-      <button class="modal-close" id="rekModalClose" type="button">✕</button>
+      <button class="modal-close" id="rekModalClose" type="button" aria-label="Tutup">✕</button>
     </div>
     <div class="rek-list" id="rekList"></div>
   </div>
@@ -279,7 +279,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h3>📄 Laporan Bulanan</h3>
-      <button class="modal-close" id="laporanClose" type="button">✕</button>
+      <button class="modal-close" id="laporanClose" type="button" aria-label="Tutup">✕</button>
     </div>
     <div class="lap-field">
       <label for="lapNama">Nama</label>
@@ -298,7 +298,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h3 id="strukTitle">📷 Konfirmasi Struk</h3>
-      <button class="modal-close" id="strukModalClose" type="button">✕</button>
+      <button class="modal-close" id="strukModalClose" type="button" aria-label="Tutup">✕</button>
     </div>
     <div class="lap-field" style="margin-bottom:6px">
       <label id="strukDesc">Cocokkan nama & nominal tiap orang, lalu simpan sebagai Dosa. Baris yang namanya kosong tidak akan disimpan.</label>
