@@ -5,7 +5,7 @@
     align-items: center;
     gap: 12px;
     padding: 12px 14px;
-    border-radius: 15px;
+    border-radius: 14px;
     border: 1px solid transparent;
     cursor: pointer;
     transition: background .2s, border-color .2s;
@@ -19,8 +19,7 @@
   .rank {
     width: 34px; height: 34px;
     display: grid; place-items: center;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700; font-size: 13.5px;
+    font-weight: 700; font-size: 13px;
     border-radius: 10px;
     background: rgba(255,255,255,.06);
     border: 1px solid var(--border-soft);
@@ -35,7 +34,6 @@
     border-radius: 50%;
     overflow: hidden;
     display: grid; place-items: center;
-    font-family: 'Space Grotesk', sans-serif;
     font-weight: 700; font-size: 14px;
     color: var(--text);
     background: var(--glass-strong);
@@ -46,29 +44,28 @@
     width: 100%; height: 100%;
     object-fit: cover;
   }
-  .lb-name { font-weight: 600; font-size: 14.5px; display: flex; align-items: center; gap: 7px; }
+  .lb-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 7px; }
   .lb-name .chev {
-    font-size: 10px; color: var(--muted);
+    font-size: 11px; color: var(--muted);
     transition: transform .25s;
   }
   .lb-item.open .lb-name .chev { transform: rotate(180deg); }
   .lb-meter {
-    height: 5px; border-radius: 5px;
+    height: 5px; border-radius: 999px;
     margin-top: 7px;
     background: rgba(255,255,255,.07);
     overflow: hidden;
   }
   .lb-meter i {
     display: block; height: 100%;
-    border-radius: 5px;
+    border-radius: 999px;
     background: var(--pahala);
   }
   .lb-meter.neg i {
     background: var(--dosa);
   }
   .lb-saldo {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700; font-size: 15px;
+    font-weight: 700; font-size: 16px;
     text-align: right;
   }
   .lb-saldo.pos { color: var(--mint); }
@@ -100,7 +97,7 @@
   }
   .lb-expand-head .lb-expand-title { margin: 4px 0; }
   .kas-toggle {
-    font: inherit; font-size: 11.5px; cursor: pointer;
+    font: inherit; font-size: 12px; cursor: pointer;
     color: var(--muted); background: rgba(255,255,255,.05);
     border: 1px solid var(--border); border-radius: 999px;
     padding: 4px 10px; transition: background .2s, color .2s;
@@ -115,7 +112,7 @@
     font: inherit; font-size: 16px; line-height: 1; cursor: pointer;
     width: 28px; height: 28px; display: grid; place-items: center;
     color: var(--text); background: rgba(255,255,255,.05);
-    border: 1px solid var(--border); border-radius: 9px;
+    border: 1px solid var(--border); border-radius: 10px;
     transition: background .2s, opacity .2s;
   }
   .pg-btn:hover:not(:disabled) { background: rgba(255,255,255,.11); }
@@ -125,7 +122,7 @@
   .hx-row {
     display: flex; align-items: flex-start; gap: 12px;
     padding: 13px 14px;
-    border-radius: 15px;
+    border-radius: 14px;
     border: 1px solid transparent;
     transition: background .2s, border-color .2s;
   }
@@ -136,22 +133,21 @@
     flex: none;
     width: 36px; height: 36px;
     display: grid; place-items: center;
-    border-radius: 11px;
+    border-radius: 10px;
     font-size: 16px;
   }
-  .hx-row.mini .hx-icon { width: 28px; height: 28px; font-size: 13px; border-radius: 9px; }
+  .hx-row.mini .hx-icon { width: 28px; height: 28px; font-size: 13px; border-radius: 10px; }
   .hx-icon.pahala { background: color-mix(in srgb, var(--pahala) 13%, transparent); border: 1px solid color-mix(in srgb, var(--pahala) 35%, transparent); }
   .hx-icon.dosa   { background: color-mix(in srgb, var(--dosa) 13%, transparent); border: 1px solid color-mix(in srgb, var(--dosa) 35%, transparent); }
   .hx-main { flex: 1; min-width: 0; }
   .hx-title { font-size: 14px; font-weight: 600; }
   .hx-row.mini .hx-title { font-size: 13px; }
-  .hx-ket { font-size: 12.5px; color: var(--muted); margin-top: 3px;
+  .hx-ket { font-size: 13px; color: var(--muted); margin-top: 3px;
     overflow-wrap: anywhere; } /* wrap penuh, termasuk string panjang tanpa spasi */
   .hx-row.mini .hx-ket { font-size: 12px; }
   .hx-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
   .hx-nom {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700; font-size: 14.5px;
+    font-weight: 700; font-size: 14px;
     white-space: nowrap;
   }
   .hx-row.mini .hx-nom { font-size: 13px; }
@@ -159,12 +155,12 @@
   .hx-nom.dosa { color: var(--rose); }
   /* Top-up yang belum disetujui admin: belum masuk saldo */
   .hx-row.menunggu { border: 1px dashed var(--border); }
-  .hx-row.mini.menunggu { padding: 8px 6px; border-radius: 12px; }
+  .hx-row.mini.menunggu { padding: 8px 6px; border-radius: 14px; }
   .hx-icon.menunggu { background: var(--glass); border: 1px dashed var(--border); }
   .hx-nom.menunggu { color: var(--muted); }
   .hx-tunda {
     display: inline-block; margin-left: 4px; padding: 1px 8px;
-    font-size: 10.5px; font-weight: 600; vertical-align: 1px; white-space: nowrap;
+    font-size: 11px; font-weight: 600; vertical-align: 1px; white-space: nowrap;
     color: var(--muted);
     border: 1px solid var(--border); border-radius: 999px;
   }
@@ -175,7 +171,7 @@
     color: var(--muted);
     font-size: 14px;
   }
-  .empty.mini { padding: 12px 4px; text-align: left; font-size: 12.5px; }
+  .empty.mini { padding: 12px 4px; text-align: left; font-size: 13px; }
 
   /* ===== Modal leaderboard statistik ===== */
 
@@ -189,12 +185,12 @@
     color: var(--text); margin: 0 0 4px;
   }
   .admin-warn-detail {
-    font-size: 12.5px; color: var(--muted); text-align: center;
+    font-size: 13px; color: var(--muted); text-align: center;
     margin: 10px 0 18px;
     padding: 10px 12px;
     background: var(--glass);
     border: 1px solid var(--border-soft);
-    border-radius: 12px;
+    border-radius: 14px;
   }
   #transferAdminModal .submit-btn { margin-top: 0; }
 
@@ -235,7 +231,6 @@
     margin-bottom: 10px;
   }
   .modal-head h3 {
-    font-family: 'Space Grotesk', sans-serif;
     font-size: 16px; font-weight: 600;
   }
   .modal-close {
@@ -254,13 +249,13 @@
   .resto-ikon {
     width: 34px; height: 34px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 17px;
+    font-size: 18px;
     background: rgba(255,255,255,.05);
     border: 1px solid var(--border-soft);
   }
   .resto-detail {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px;
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .resto-detail > div { display: flex; justify-content: space-between; gap: 8px; }
   .resto-detail span { color: var(--muted); }
@@ -275,10 +270,9 @@
     border-bottom: 1px solid var(--border-soft);
   }
   .sm-row:last-child { border-bottom: none; }
-  .sm-name { font-weight: 600; font-size: 14.5px; }
+  .sm-name { font-weight: 600; font-size: 14px; }
   .sm-val {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700; font-size: 15px;
+    font-weight: 700; font-size: 16px;
   }
   .sm-val.pahala  { color: var(--mint); }
   .sm-val.dosa    { color: var(--rose); }
@@ -296,7 +290,7 @@
   .grafik-wrap { width: 100%; }
   .grafik-wrap svg { width: 100%; height: auto; display: block; }
   .grafik-sub {
-    font-size: 11.5px; color: var(--muted);
+    font-size: 12px; color: var(--muted);
     margin: -2px 0 10px;
   }
   .grafik-grid { stroke: var(--border-soft); stroke-width: 1; }
@@ -309,7 +303,7 @@
   svg.sorot .grafik-ujung { opacity: .35; }
   svg.sorot .grafik-garis.aktif { opacity: 1; stroke-width: 3.2; }
   svg.sorot .grafik-ujung.aktif { opacity: 1; }
-  .grafik-nama { font-size: 11.5px; font-weight: 600; font-family: inherit; }
+  .grafik-nama { font-size: 12px; font-weight: 600; font-family: inherit; }
   .grafik-inisial { font-size: 13px; font-weight: 700; fill: var(--text); text-anchor: middle; }
 
   .modal-foot {
@@ -322,9 +316,9 @@
     color: var(--text);
     background: rgba(255,255,255,.06);
     border: 1px solid var(--border-soft);
-    border-radius: 12px;
+    border-radius: 14px;
     cursor: pointer;
   }
   .modal-foot button:disabled { opacity: .35; cursor: default; }
-  .modal-foot span { font-size: 12.5px; color: var(--muted); }
+  .modal-foot span { font-size: 13px; color: var(--muted); }
 

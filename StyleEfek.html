@@ -65,7 +65,7 @@
     font-size: 13px; line-height: 1.5;
     color: var(--text);
     padding: 8px 14px;
-    border-radius: 12px;
+    border-radius: 14px;
     border: 1px solid var(--border-soft);
     /* Latar pekat: overlay loader tembus pandang, tanpa ini teks status
        bertumpuk dengan isi kartu di belakangnya. */
@@ -78,7 +78,7 @@
   #loader.logo3d .loader-logo, #loader.logo3d .spinner { display: none; }
   .loader-logo {
     width: 64px; height: 64px;
-    border-radius: 20px;
+    border-radius: var(--radius);
     font-size: 30px;
     animation: logo-pulse 1.1s ease-in-out infinite;
   }
@@ -137,8 +137,7 @@
   }
   .ayat-head .bar { display: none; }
   .ayat-head h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 17px; font-weight: 600;
+    font-size: 18px; font-weight: 600;
   }
   .ayat-head span {
     font-size: 12px; color: var(--muted);
@@ -174,7 +173,7 @@
     overflow: hidden;
     background: var(--glass);
     border: 1px solid var(--border-soft);
-    border-radius: 18px;
+    border-radius: var(--radius);
   }
   .ayat-card::before {
     content: '';
@@ -189,7 +188,7 @@
     color: var(--ac); opacity: .13; pointer-events: none;
   }
   .ayat-agama {
-    font-size: 10.5px; font-weight: 600;
+    font-size: 11px; font-weight: 600;
     letter-spacing: 1.6px; text-transform: uppercase;
     color: var(--ac);
   }
@@ -199,8 +198,7 @@
     font-style: italic;
   }
   .ayat-sumber {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 11.5px; color: var(--muted);
+    font-size: 12px; color: var(--muted);
     margin-top: auto;
   }
 
@@ -217,7 +215,7 @@
     /* Total global = info sekunder: tetap 3 kolom ringkas, tidak menumpuk
        setinggi layar di bawah kartu "Saldo kamu". */
     .stat { padding: 12px; }
-    .stat .label { font-size: 10px; letter-spacing: .8px; }
+    .stat .label { font-size: 11px; letter-spacing: .3px; }
     .stat .value { font-size: 16px; margin-top: 4px; }
     .saya-nilai { font-size: 30px; }
     header { flex-direction: column; align-items: flex-start; }

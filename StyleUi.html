@@ -87,18 +87,16 @@
     width: 46px; height: 46px;
     border-radius: 14px;
     display: grid; place-items: center;
-    font-family: 'Space Grotesk', sans-serif;
     font-weight: 700; font-size: 22px;
     background: linear-gradient(135deg, var(--dosa), var(--pahala));
     overflow: hidden;
   }
   .logo canvas { width: 100%; height: 100%; display: block; }
   .brand h1 {
-    font-family: 'Space Grotesk', sans-serif;
     font-size: 22px; font-weight: 700;
     letter-spacing: .5px;
   }
-  .brand p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
   /* ===== Tombol musik ===== */
   .music-btn {
     display: flex; align-items: center; gap: 8px;
@@ -122,7 +120,7 @@
 
   /* ===== Modal Rekening ===== */
   /* ---- Kopdos Merah Putih (katalog belanja) ---- */
-  .kop-intro { font-size: 12.5px; color: var(--muted); margin: -2px 0 14px; line-height: 1.5; }
+  .kop-intro { font-size: 13px; color: var(--muted); margin: -2px 0 14px; line-height: 1.5; }
   .kop-list { display: flex; flex-direction: column; gap: 10px; }
   .kop-row {
     display: grid;
@@ -135,13 +133,13 @@
     border-radius: 14px;
   }
   .kop-emoji {
-    width: 44px; height: 44px; border-radius: 12px;
+    width: 44px; height: 44px; border-radius: 14px;
     display: flex; align-items: center; justify-content: center;
     font-size: 22px;
     background: rgba(255,255,255,.05);
     border: 1px solid var(--border-soft);
   }
-  .kop-nama { font-weight: 600; font-size: 14.5px; }
+  .kop-nama { font-weight: 600; font-size: 14px; }
   .kop-harga { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .kop-qty { display: flex; align-items: center; gap: 6px; }
   .kop-qty button {
@@ -150,7 +148,7 @@
     color: var(--text);
     background: rgba(255,255,255,.06);
     border: 1px solid var(--border-soft);
-    border-radius: 9px;
+    border-radius: 10px;
     cursor: pointer;
   }
   .kop-qty button:hover { border-color: var(--border); }
@@ -160,7 +158,7 @@
     color: var(--text);
     background: rgba(255,255,255,.04);
     border: 1px solid var(--border-soft);
-    border-radius: 9px;
+    border-radius: 10px;
     padding: 6px 2px;
     -moz-appearance: textfield;
   }
@@ -168,16 +166,16 @@
   .kop-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .kop-label {
     display: block; margin: 16px 0 6px;
-    font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.1px;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px;
     color: var(--muted);
   }
   #kopdosNama {
     width: 100%; padding: 11px 12px;
-    font: inherit; font-size: 14.5px;
+    font: inherit; font-size: 14px;
     color: var(--text);
     background: rgba(255,255,255,.04);
     border: 1px solid var(--border-soft);
-    border-radius: 12px;
+    border-radius: 14px;
   }
   .kop-total {
     display: flex; align-items: center; justify-content: space-between;
@@ -186,8 +184,7 @@
     font-size: 13px; color: var(--muted);
   }
   .kop-total b {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 20px; color: var(--rose);
+    font-size: 18px; color: var(--rose);
   }
 
   .rek-list { display: flex; flex-direction: column; gap: 10px; }
@@ -205,17 +202,16 @@
     width: 40px; height: 40px;
     border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    font-family: 'Space Grotesk', sans-serif;
     font-weight: 700; font-size: 12px;
     color: #fff;
     flex-shrink: 0;
   }
   .rek-info { min-width: 0; }
   .rek-bank { font-size: 13px; font-weight: 600; color: var(--muted); }
-  .rek-nomor { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; word-break: break-all; }
+  .rek-nomor { font-size: 16px; font-weight: 700; word-break: break-all; }
   .rek-copy {
     display: flex; align-items: center; gap: 6px;
-    font: inherit; font-size: 12.5px; font-weight: 600;
+    font: inherit; font-size: 13px; font-weight: 600;
     color: var(--text);
     padding: 8px 12px;
     background: rgba(255,255,255,.06);
@@ -253,7 +249,6 @@
     letter-spacing: 1.5px; color: var(--muted);
   }
   .stat .value {
-    font-family: 'Space Grotesk', sans-serif;
     font-size: 30px; font-weight: 700;
     margin-top: 8px;
   }
@@ -282,8 +277,7 @@
     min-width: 0;
   }
   .card h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 17px; font-weight: 600;
+    font-size: 18px; font-weight: 600;
     margin-bottom: 18px;
     display: flex; align-items: center; gap: 10px;
   }
@@ -292,14 +286,14 @@
   /* ===== Form ===== */
   label {
     display: block;
-    font-size: 12.5px; font-weight: 500;
+    font-size: 13px; font-weight: 500;
     color: var(--muted);
     margin: 16px 0 7px;
   }
   select, input[type="text"] {
     width: 100%;
     padding: 13px 15px;
-    font: inherit; font-size: 14.5px;
+    font: inherit; font-size: 14px;
     color: var(--text);
     background: rgba(255,255,255,.05);
     border: 1px solid var(--border-soft);
@@ -330,7 +324,7 @@
     position: absolute;
     top: 4px; bottom: 4px; left: 4px;
     width: calc((100% - 8px) / 4);
-    border-radius: 11px;
+    border-radius: 10px;
     background: var(--pahala);
     transition: transform .3s cubic-bezier(.4,0,.2,1), background .3s, box-shadow .3s;
   }
@@ -412,7 +406,7 @@
     color: var(--text);
     background: rgba(255,255,255,.05);
     border: 1px solid var(--border-soft);
-    border-radius: 9px;
+    border-radius: 10px;
     -moz-appearance: textfield;
   }
   .kas-list input[type="number"]::-webkit-outer-spin-button,
@@ -449,35 +443,33 @@
     font: inherit;
     color: #06121a;
     background: var(--pahala);
-    border: none; border-radius: 16px;
+    border: none; border-radius: 14px;
     cursor: pointer;
 
     transition: transform .15s, box-shadow .2s;
   }
   .cta-tf:hover { transform: translateY(-1px); filter: brightness(1.06); }
   body.light .cta-tf { color: #fff; }
-  .cta-tf .ic { font-size: 25px; line-height: 1; flex: none; }
+  .cta-tf .ic { font-size: 22px; line-height: 1; flex: none; }
   .cta-tf .tx { flex: 1; min-width: 0; }
   .cta-tf .tx strong {
     display: block;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 15px; font-weight: 700;
+    font-size: 16px; font-weight: 700;
   }
   /* Tanpa opacity: di tema terang aksen mint/cyan lebih gelap, teks 11.5px
      yang diredupkan jatuh ke ~3.8:1 (di bawah ambang AA 4.5:1). Hierarki
      sudah cukup ditanggung ukuran & tebal huruf. */
   .cta-tf .tx small {
     display: block; margin-top: 3px;
-    font-size: 11.5px; line-height: 1.4;
+    font-size: 12px; line-height: 1.4;
   }
-  .cta-tf .ar { font-size: 20px; font-weight: 700; flex: none; opacity: .6; }
+  .cta-tf .ar { font-size: 18px; font-weight: 700; flex: none; opacity: .6; }
 
   .submit-btn {
     width: 100%;
     margin-top: 22px;
     padding: 15px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 15px; font-weight: 600;
+    font-size: 16px; font-weight: 600;
     letter-spacing: .4px;
     color: var(--bg);
     background: var(--aksen);
@@ -493,7 +485,7 @@
   .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
   .tab {
     padding: 9px 18px;
-    font: inherit; font-size: 13.5px; font-weight: 500;
+    font: inherit; font-size: 13px; font-weight: 500;
     color: var(--muted);
     background: rgba(255,255,255,.04);
     border: 1px solid var(--border-soft);
@@ -538,22 +530,22 @@
   }
   .saya select {
     width: auto; padding: 4px 8px;
-    font-size: 12.5px; text-transform: none; letter-spacing: 0;
+    font-size: 13px; text-transform: none; letter-spacing: 0;
     border-radius: 999px;
     -webkit-appearance: auto; appearance: auto;
   }
   .saya > select { margin-top: 6px; padding: 8px 12px; }
-  .saya-nilai { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; line-height: 1.1; }
+  .saya-nilai { font-size: 36px; font-weight: 700; line-height: 1.1; }
   .saya-nilai.pos { color: var(--mint); }
   .saya-nilai.neg { color: var(--rose); }
-  .saya-sub { font-size: 12.5px; color: var(--muted); }
+  .saya-sub { font-size: 13px; color: var(--muted); }
 
   /* ===== Tambah tagihan bersama: satu judul, tiga sumber berjajar ===== */
   .tagihan-judul { margin-top: 10px; font-size: 12px; color: var(--muted); }
   .tagihan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .tagihan-grid .music-btn {
     flex-direction: column; justify-content: center; gap: 5px;
-    padding: 10px 6px; border-radius: 14px;
+    padding: 10px 2px; border-radius: 14px;
     background: none; border-color: transparent;
     white-space: normal; text-align: center; line-height: 1.2;
   }

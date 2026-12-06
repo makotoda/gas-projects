@@ -263,10 +263,12 @@
   body.light .toggle button.active { color: #fff; }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  button, input, select, textarea { font-family: inherit; letter-spacing: inherit; }
 
   body {
     min-height: 100vh;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: .01em;   /* Plus Jakarta Sans rapat bawaan; teks 12–13px butuh napas */
     background: var(--bg);
     color: var(--text);
     overflow-x: hidden;
