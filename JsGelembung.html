@@ -168,8 +168,15 @@
 
   // Satu rAF untuk semua papan; hanya papan yang terlihat yang dihitung, dan
   // loop berhenti sendiri saat tab browser/tab papan tidak tampil.
+  let gbTunda = 0;
   function gbLoop_() {
     gbRaf = 0;
+    // Tertutup tur bantuan / modal: jangan hitung & gambar ulang tiap frame
+    // (tak terlihat, dan overlay di atasnya ikut dirender ulang). Cek lagi 4x/detik.
+    if (document.querySelector('#tutorialOverlay.show, [id$="Modal"].show')) {
+      if (!gbTunda) gbTunda = setTimeout(() => { gbTunda = 0; gbMulai_(); }, 250);
+      return;
+    }
     let jalan = false;
     gbPapan.forEach(st => {
       if (!st.wadah.isConnected) { st.ro && st.ro.disconnect(); gbPapan.delete(st); return; }

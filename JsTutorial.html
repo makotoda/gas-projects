@@ -111,12 +111,11 @@
     const tooltip = $('tutorialTooltip');
     const overlay = $('tutorialOverlay');
     
-    tooltip.style.visibility = 'hidden';
-    tooltip.classList.add('show');
+    // offsetWidth/Height tidak terpengaruh opacity/transform, jadi tak perlu
+    // melepas-pasang .show untuk mengukur — dulu itu memulai ulang transisi di
+    // tiap event scroll sehingga tooltip memudar selama halaman digulir.
     const tw = tooltip.offsetWidth;
     const th = tooltip.offsetHeight;
-    tooltip.classList.remove('show');
-    tooltip.style.visibility = 'visible';
 
     // Update Overlay Clip Path (cutout) to prevent blurring and dimming the target element
     if (target) {
@@ -271,10 +270,13 @@
     }
   });
 
+  let turScrollRaf = 0; // paling banyak sekali per frame
   window.addEventListener('scroll', () => {
-    if ($('tutorialTooltip').classList.contains('show')) {
+    if (turScrollRaf || !$('tutorialTooltip').classList.contains('show')) return;
+    turScrollRaf = requestAnimationFrame(() => {
+      turScrollRaf = 0;
       const step = tutorialSteps[currentTutorialStep];
       const target = step && step.targetId ? $(step.targetId) : null;
       positionTooltip(target);
-    }
-  });
+    });
+  }, { passive: true });

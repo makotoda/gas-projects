@@ -2,9 +2,10 @@
   #tutorialOverlay {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(7, 7, 20, 0.7);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
+    /* Tanpa backdrop-filter: blur layar penuh dihitung ulang tiap frame selama
+       gelembung/pita ayat di belakangnya bergerak — di laptop lemah tur jadi
+       patah-patah dan overlay/tooltip baru muncul berdetik-detik kemudian. */
+    background: rgba(7, 7, 20, 0.8);
     z-index: 10000;
     opacity: 0;
     pointer-events: none;
@@ -29,8 +30,6 @@
     border-radius: 18px;
     padding: 20px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255,255,255,0.05);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
     opacity: 0;
     transform: scale(0.95);
     transition: opacity 0.3s ease, transform 0.3s ease;
