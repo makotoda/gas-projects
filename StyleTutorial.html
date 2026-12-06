@@ -50,9 +50,9 @@
      indikator langkah di tema gelap (4.31) dan teks isi di tema terang
      (4.26). Diperbaiki dalam lingkup tooltip saja supaya palet global,
      yang dipakai di angka besar/tebal dengan ambang 3:1, tidak ikut berubah. */
-  #tutorialTooltip .tutorial-step-indicator { color: #a78bfa; }
+  #tutorialTooltip .tutorial-step-indicator { color: var(--pahala); }
   #tutorialTooltip .tutorial-desc { color: rgba(226, 224, 255, .85); }
-  body.light #tutorialTooltip .tutorial-step-indicator { color: #6d28d9; }
+  body.light #tutorialTooltip .tutorial-step-indicator { color: var(--pahala); }
   body.light #tutorialTooltip .tutorial-desc { color: rgba(26, 22, 51, .8); }
   .tutorial-step-indicator {
     font-size: 11px;
@@ -93,13 +93,12 @@
     text-align: center;
   }
   .tutorial-btn.primary {
-    background: linear-gradient(135deg, var(--violet), var(--cyan));
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    background: var(--aksen);
+    color: var(--bg);
   }
   .tutorial-btn.primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(139, 92, 246, 0.4);
+    filter: brightness(1.08);
   }
   .tutorial-btn.secondary {
     background: var(--glass);
@@ -126,7 +125,7 @@
   .tutorial-highlight {
     position: relative !important;
     z-index: 10001 !important;
-    box-shadow: 0 0 0 4px var(--violet), 0 4px 30px rgba(139, 92, 246, 0.4) !important;
+    box-shadow: 0 0 0 3px var(--aksen) !important;
     pointer-events: none !important;
     scroll-margin-top: 80px;
   }

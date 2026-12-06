@@ -6,11 +6,13 @@
     --border-soft: rgba(255, 255, 255, 0.08);
     --text: #f1f0ff;
     --muted: rgba(226, 224, 255, 0.64);
-    --violet: #8b5cf6;
-    --cyan: #22d3ee;
-    --pink: #f472b6;
-    --mint: #34d399;
-    --rose: #fb7185;
+    /* Palet surga–neraka (dari halaman landing). Hanya tiga warna bermakna:
+       pahala = cahaya surga, dosa = bara neraka, KAS = koin emas. Aksen UI
+       (fokus, tab aktif, tombol utama) netral supaya tidak bersaing. */
+    --pahala: #7dd3fc;
+    --dosa: #ff5c4d;
+    --kas: #fbbf24;
+    --aksen: #e4e2f5;
     /* Aksen khusus pita ayat. Sengaja TIDAK memakai --mint/--cyan/--violet/
        --rose: label agama itu teks kecil (10.5px) sehingga ambang kontras
        WCAG-nya 4.5:1, sedangkan aksen palet dipakai di tempat lain pada
@@ -23,6 +25,16 @@
     --ay-buddha: #facc15;
     --ay-khonghucu: #fb7185;
     --radius: 22px;
+  }
+  /* Nama lama tetap dipakai di banyak aturan — dipetakan ke palet semantik.
+     Sengaja di body, bukan :root: body.light menimpa --pahala dkk. di elemen
+     yang sama, jadi alias ini ikut versi tema terang. */
+  body {
+    --mint: var(--pahala);
+    --rose: var(--dosa);
+    --pink: var(--dosa);
+    --cyan: var(--kas);
+    --violet: var(--aksen);
   }
 
 

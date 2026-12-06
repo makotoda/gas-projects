@@ -37,8 +37,9 @@
     display: grid; place-items: center;
     font-family: 'Space Grotesk', sans-serif;
     font-weight: 700; font-size: 14px;
-    color: #fff;
-    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    color: var(--text);
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
   }
   .lb-ava img {
     position: absolute; inset: 0;
@@ -60,12 +61,10 @@
   .lb-meter i {
     display: block; height: 100%;
     border-radius: 5px;
-    background: linear-gradient(90deg, var(--mint), var(--cyan));
-    box-shadow: 0 0 8px rgba(52,211,153,.6);
+    background: var(--pahala);
   }
   .lb-meter.neg i {
-    background: linear-gradient(90deg, var(--rose), var(--pink));
-    box-shadow: 0 0 8px rgba(251,113,133,.6);
+    background: var(--dosa);
   }
   .lb-saldo {
     font-family: 'Space Grotesk', sans-serif;
@@ -141,8 +140,8 @@
     font-size: 16px;
   }
   .hx-row.mini .hx-icon { width: 28px; height: 28px; font-size: 13px; border-radius: 9px; }
-  .hx-icon.pahala { background: rgba(52,211,153,.13); border: 1px solid rgba(52,211,153,.35); }
-  .hx-icon.dosa   { background: rgba(251,113,133,.13); border: 1px solid rgba(251,113,133,.35); }
+  .hx-icon.pahala { background: color-mix(in srgb, var(--pahala) 13%, transparent); border: 1px solid color-mix(in srgb, var(--pahala) 35%, transparent); }
+  .hx-icon.dosa   { background: color-mix(in srgb, var(--dosa) 13%, transparent); border: 1px solid color-mix(in srgb, var(--dosa) 35%, transparent); }
   .hx-main { flex: 1; min-width: 0; }
   .hx-title { font-size: 14px; font-weight: 600; }
   .hx-row.mini .hx-title { font-size: 13px; }
@@ -284,9 +283,9 @@
   .sm-val.pahala  { color: var(--mint); }
   .sm-val.dosa    { color: var(--rose); }
   .sm-val.catatan { color: var(--cyan); }
-  .rank.r1 { background: linear-gradient(135deg,#facc15,#f59e0b); color:#1a1200; border: none; box-shadow: 0 0 14px rgba(250,204,21,.4); }
-  .rank.r2 { background: linear-gradient(135deg,#e2e8f0,#94a3b8); color:#0f172a; border: none; }
-  .rank.r3 { background: linear-gradient(135deg,#fdba74,#ea580c); color:#2a0e00; border: none; }
+  .rank.r1 { background: #fbbf24; color:#1a1200; border: none; }
+  .rank.r2 { background: #cbd5e1; color:#0f172a; border: none; }
+  .rank.r3 { background: #fb923c; color:#2a0e00; border: none; }
   /* Modal grafik (desktop): kartu dilebarkan semaksimal mungkin supaya 30 hari
      x semua orang muat tanpa digulir. Kelas ini hanya dipasang oleh
      renderStatModal saat lebar layar >= GRAFIK_MIN_LEBAR. */
