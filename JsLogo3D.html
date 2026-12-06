@@ -258,6 +258,7 @@ function initKodomoLogo3D() {
   var wadah = null;
   function pasangKe(container) {
     wadah = container;
+    pantauTampil_(container, mulai); mulai();
     container.appendChild(kanvas);
     ukur();
   }
@@ -275,7 +276,16 @@ function initKodomoLogo3D() {
   var gerakKurang = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function frame() {
+  // Logo 48px tak perlu 60 fps: dibatasi ~30 fps, dan berhenti saat
+  // wadahnya di luar layar (header tergulir) — dinyalakan lagi oleh pantauTampil_.
+  var rafLogo = 0, gambarTerakhir = -1;
+  function mulai() { if (!rafLogo) rafLogo = requestAnimationFrame(frame); }
+  function frame(now) {
+    rafLogo = 0;
+    if (!wadah || wadah._tampil === false) return;
+    if (!gerakKurang) rafLogo = requestAnimationFrame(frame);
+    if (gambarTerakhir >= 0 && now - gambarTerakhir < 31) return;
+    gambarTerakhir = now;
     var t = jam.getElapsedTime();
 
     // Sway beam 3.2s (±6°), piring counter-rotate agar menggantung lurus
@@ -316,7 +326,6 @@ function initKodomoLogo3D() {
     }
 
     renderer.render(scene, kamera);
-    if (!gerakKurang) requestAnimationFrame(frame);
   }
 
   /* ---------- Penempatan: loader dulu, lalu pindah ke header ---------- */
@@ -336,7 +345,7 @@ function initKodomoLogo3D() {
   } else {
     keHeader(); // data sudah termuat sebelum Three.js siap
   }
-  requestAnimationFrame(frame);
+  mulai();
 }
 
 /* ---------- Cinematic Landing Page Logic ---------- */

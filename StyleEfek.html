@@ -45,9 +45,12 @@
     display: grid; place-items: center;
     background: var(--bg);
     z-index: 50;
-    transition: opacity .4s;
+    transition: opacity .4s, visibility 0s;
   }
-  #loader.hide { opacity: 0; pointer-events: none; }
+  /* Tersembunyi = benar-benar berhenti: tanpa visibility & animation:none, spinner
+     dan denyut glow logo (box-shadow → paint ulang) terus jalan tak terlihat. */
+  #loader.hide { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+  #loader.hide * { animation: none; }
   /* Mode overlay: dipakai saat menyimpan catatan — konten tetap samar terlihat
      di belakang, beda dengan layar penuh solid saat muat awal. */
   #loader.overlay {

@@ -55,6 +55,7 @@
     st.posisi = posisi;
     st.maxAbs = maxAbs;
     gbPapan.add(st);
+    pantauTampil_(wadah, gbMulai_);
 
     const tataUkuran = () => {
       const W = wadah.clientWidth;
@@ -168,19 +169,23 @@
 
   // Satu rAF untuk semua papan; hanya papan yang terlihat yang dihitung, dan
   // loop berhenti sendiri saat tab browser/tab papan tidak tampil.
-  let gbTunda = 0;
+  let gbTunda = 0, gbPenutup = null;
   function gbLoop_() {
     gbRaf = 0;
+    // Daftar overlay diambil sekali; querySelector tiap frame terukur ~4% CPU.
+    if (!gbPenutup) gbPenutup = [...document.querySelectorAll('#tutorialOverlay, [id$="Modal"]')];
     // Tertutup tur bantuan / modal: jangan hitung & gambar ulang tiap frame
     // (tak terlihat, dan overlay di atasnya ikut dirender ulang). Cek lagi 4x/detik.
-    if (document.querySelector('#tutorialOverlay.show, [id$="Modal"].show')) {
+    if (gbPenutup.some(el => el.classList.contains('show'))) {
       if (!gbTunda) gbTunda = setTimeout(() => { gbTunda = 0; gbMulai_(); }, 250);
       return;
     }
     let jalan = false;
     gbPapan.forEach(st => {
       if (!st.wadah.isConnected) { st.ro && st.ro.disconnect(); gbPapan.delete(st); return; }
-      if (!st.W || st.wadah.offsetParent === null) return;
+      // _tampil (IntersectionObserver) juga false saat tab papan display:none; offsetParent
+      // hanya cadangan — membacanya tiap frame memaksa hitung ulang style (~12% CPU).
+      if (!st.W || (st.wadah._tampil === undefined ? st.wadah.offsetParent === null : !st.wadah._tampil)) return;
       jalan = true;
       langkahGb_(st, false);
       gambarGb_(st);

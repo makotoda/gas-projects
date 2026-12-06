@@ -27,6 +27,16 @@
   const esc = s => String(s).replace(/[&<>"']/g, c =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   /** Ikon garis dari sprite di BodyUtama (#ik-nama). */
+  // Animasi di luar layar tak perlu dihitung: el._tampil dijaga IntersectionObserver,
+  // saatTampil() dipanggil begitu elemen masuk layar lagi (untuk menyalakan loop).
+  function pantauTampil_(el, saatTampil) {
+    if (!el || el._pantau || !window.IntersectionObserver) return;
+    el._pantau = true; el._tampil = true;
+    new IntersectionObserver(es => {
+      el._tampil = es[es.length - 1].isIntersecting;
+      if (el._tampil && saatTampil) saatTampil();
+    }).observe(el);
+  }
   const ikon = n => '<svg class="ik" aria-hidden="true"><use href="#ik-' + n + '"/></svg>';
 
   /**

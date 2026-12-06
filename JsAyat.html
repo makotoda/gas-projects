@@ -70,8 +70,16 @@
     ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'wheel']
       .forEach(ev => bingkai.addEventListener(ev, tunda, { passive: true }));
 
+    // Lebar trek di-cache: membaca scrollWidth tiap frame memaksa hitung layout.
+    let separuh = trek.scrollWidth / 2;
+    if (window.ResizeObserver) new ResizeObserver(() => { separuh = trek.scrollWidth / 2; }).observe(trek);
+    let rafAyat = 0;
+    const mulaiAyat = () => { if (!rafAyat && motionOK) { frameTerakhir = 0; rafAyat = requestAnimationFrame(langkah); } };
+    pantauTampil_(bingkai, mulaiAyat);
+
     function langkah(t) {
-      const separuh = trek.scrollWidth / 2;
+      rafAyat = 0;
+      if (bingkai._tampil === false) return;   // di luar layar: berhenti, IO menyalakan lagi
       if (separuh > 0) {
         const dt = frameTerakhir ? (t - frameTerakhir) / 1000 : 0;
         frameTerakhir = t;
@@ -88,9 +96,9 @@
           perluSinkron = true;
         }
       }
-      requestAnimationFrame(langkah);
+      rafAyat = requestAnimationFrame(langkah);
     }
-    requestAnimationFrame(langkah);
+    mulaiAyat();
   }
   jalankanPitaAyat_();
 
