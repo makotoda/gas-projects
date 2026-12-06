@@ -426,14 +426,23 @@
   }
   .kas-list .kas-semua .kas-nama { color: var(--muted); }
   /* Traktir: chip nama sekali ketuk (bukan dropdown) + nominal per orang */
-  .traktir-kepala { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .traktir-semua {
     padding: 4px 2px; font: inherit; font-size: 13px; color: var(--muted);
     background: none; border: none; cursor: pointer;
     text-decoration: underline; text-underline-offset: 3px;
   }
   .traktir-semua:hover { color: var(--text); }
-  .traktir-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .traktir-grupan { display: grid; gap: 6px; margin-bottom: 10px; }
+  .traktir-grup { border: 1px solid var(--border-soft); border-radius: 14px; }
+  .traktir-grup summary {
+    display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+    font-size: 14px; font-weight: 600; cursor: pointer; list-style: none;
+  }
+  .traktir-grup summary::-webkit-details-marker { display: none; }
+  .traktir-grup summary::after { content: '›'; margin-left: auto; font-size: 18px; color: var(--muted); transition: transform .2s; }
+  .traktir-grup[open] summary::after { transform: rotate(90deg); }
+  .traktir-hit { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .traktir-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 12px 12px; }
   .traktir-chip {
     padding: 8px 14px;
     font: inherit; font-size: 13px; font-weight: 500; color: var(--text);

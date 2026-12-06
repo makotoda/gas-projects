@@ -341,6 +341,9 @@ const cek = (nama, syarat, detail) => {
   await page.dispatchEvent('#nama', 'change');
   const chipTraktir = await page.$$eval('#traktirChips .traktir-chip', b => b.map(x => x.dataset.nama).join());
   cek('traktir: chip tanpa yang traktir & KAS', chipTraktir === 'Jana,Kumala,Mako', chipTraktir);
+  cek('traktir: grup terlipat, ringkasan jumlah orang tampil', !(await page.isVisible('#traktirChips .traktir-chip')) &&
+    (await page.textContent('#traktirChips summary')).includes('3 orang'));
+  await page.click('#traktirChips summary');
   await page.fill('#traktirSama', '20000');
   await page.click('#traktirChips [data-nama="Jana"]');
   await page.click('#traktirChips [data-nama="Kumala"]');
@@ -358,6 +361,18 @@ const cek = (nama, syarat, detail) => {
     rpcTr && rpcTr.fn === 'submitAmalanBatch' && JSON.stringify(rpcTr.args[0]) === JSON.stringify(harap), JSON.stringify(rpcTr && rpcTr.args));
   await page.waitForTimeout(300);
   cek('traktir: pilihan dikosongkan setelah tersimpan', (await page.$$('#traktirBaris input')).length === 0);
+  // Mako (admin) sebagai yang traktir: tiap yang ditraktir dapat Dosa, tanpa baris Pahala admin.
+  await page.selectOption('#nama', 'Mako');
+  await page.dispatchEvent('#nama', 'change');
+  if (!(await page.isVisible('#traktirChips .traktir-chip'))) await page.click('#traktirChips summary');
+  await page.fill('#traktirSama', '12000');
+  await page.click('#traktirChips [data-nama="Ochi"]');
+  await page.click('#submitBtn');
+  const rpcMk = await page.evaluate(() => window.__rpc);
+  cek('traktir: Mako mentraktir → hanya Dosa yang ditraktir',
+    rpcMk.fn === 'submitAmalanBatch' && JSON.stringify(rpcMk.args[0]) ===
+    JSON.stringify([{ nama: 'Ochi', tipe: 'Dosa', nominal: 12000, tanpaInfaq: true, keterangan: 'Ditraktir Mako: kopi' }]), JSON.stringify(rpcMk.args));
+  await page.waitForTimeout(300);
   // Nama halaman di-set SETELAH masuk mode Traktir → langsung jadi yang traktir.
   await page.selectOption('#nama', '');
   await page.selectOption('#sayaPilih', 'Jana');

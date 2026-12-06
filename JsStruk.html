@@ -86,14 +86,33 @@
     [...$('strukList').querySelectorAll('.struk-row')].forEach((row, i) => {
       const cocok = cariNamaCocok_(list[i].nama, roster);
       if (cocok) row.querySelector('.struk-nama').value = cocok;
-      const nomInput = row.querySelector('.struk-nominal');
-      nomInput.addEventListener('input', () => {
-        const digits = nomInput.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-        nomInput.value = digits ? Number(digits).toLocaleString('id-ID') : '';
-      });
-      row.querySelector('.struk-remove').addEventListener('click', () => row.classList.add('removed'));
+      pasangBarisStruk_(row);
     });
   }
+  function pasangBarisStruk_(row) {
+    const nomInput = row.querySelector('.struk-nominal');
+    nomInput.addEventListener('input', () => {
+      const digits = nomInput.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+      nomInput.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+    });
+    row.querySelector('.struk-remove').addEventListener('click', () => row.classList.add('removed'));
+  }
+  // Orang yang tidak terbaca dari foto (mis. ikut makan tapi tak tertulis di
+  // struk): tambah baris manual. data-ocr kosong → tidak dipelajari sebagai alias.
+  $('strukTambah').addEventListener('click', () => {
+    const kosong = $('strukList').querySelector('.empty');
+    if (kosong) kosong.remove();
+    const row = document.createElement('div');
+    row.className = 'struk-row';
+    row.dataset.ocr = '';
+    row.innerHTML = `<select class="struk-nama" aria-label="Nama">${namaOptsTanpaKas}</select>
+      <input type="text" class="struk-nominal" inputmode="numeric" placeholder="0" aria-label="Nominal">
+      <button type="button" class="struk-remove" title="Hapus baris" aria-label="Hapus baris">✕</button>
+      <div class="struk-ocr">Ditambah manual</div>`;
+    $('strukList').appendChild(row);
+    pasangBarisStruk_(row);
+    row.querySelector('.struk-nama').focus();
+  });
 
   // Mode upload foto: 'struk' = split tagihan (simpan Dosa per orang),
   // 'transfer' = bukti transfer bank (top-up, simpan Pahala untuk pengirim).

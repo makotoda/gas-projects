@@ -1,4 +1,5 @@
   const KAS_NAMA = 'KAS';
+  const ADMIN_NAMA = 'Mako'; // admin koperasi — bukan anggota sheet (dipakai fitur Traktir)
   const INFAQ_NOMINAL = 500; // nominal infaq default (placeholder isian menu Kas)
   let tipeTerpilih = 'Pahala';
   let dataLeaderboard = [];
@@ -135,7 +136,8 @@
   function refreshNamaOptions() {
     const sel = $('nama');
     const cur = sel.value;
-    sel.innerHTML = (tipeTerpilih === 'Dosa' || tipeTerpilih === 'Pahala') ? namaOptsDenganKas : namaOptsTanpaKas;
+    sel.innerHTML = ((tipeTerpilih === 'Dosa' || tipeTerpilih === 'Pahala') ? namaOptsDenganKas : namaOptsTanpaKas) +
+      (tipeTerpilih === 'Traktir' && !dataAnggota.includes(ADMIN_NAMA) ? `<option value="${ADMIN_NAMA}">${ADMIN_NAMA} (admin)</option>` : '');
     if (cur) {
       if (cur !== KAS_NAMA || tipeTerpilih === 'Dosa' || tipeTerpilih === 'Pahala') {
         sel.value = cur;

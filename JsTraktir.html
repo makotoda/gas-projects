@@ -4,20 +4,35 @@
      Semua baris disimpan sekali jalan lewat submitAmalanBatch (satu lock),
      menggantikan transfer satu per satu. */
   const traktirPilih = new Map();   // nama → nominal (0 = belum diisi)
-  // Admin bukan anggota di sheet: porsinya cukup menambah Pahala yang traktir
-  // (koperasi jadi berutang ke yang traktir), tanpa baris Dosa untuk admin.
-  const ADMIN_NAMA = 'Mako';
+  // Admin (ADMIN_NAMA, JsInti) bukan anggota sheet: tak punya baris sendiri.
+  // Ditraktir → porsinya hanya menambah Pahala yang traktir; mentraktir →
+  // yang ditraktir dapat Dosa (berutang ke koperasi), tanpa baris Pahala.
+  const bukanAnggota_ = n => n === ADMIN_NAMA && !dataAnggota.includes(n);
+  const SERING_MAKS = 10;
+  const traktirBuka = {};          // grup lipat yang sedang terbuka (bertahan saat render ulang)
   const traktirSama = () => Math.floor(Number($('traktirSama').value) || 0);
 
-  // Chip semua orang kecuali KAS & yang traktir sendiri.
+  // Chip semua orang kecuali KAS & yang traktir sendiri, dalam dua grup lipat:
+  // "Sering transaksi" (10 pengeluaran/Dosa terbesar + admin) dan "Lainnya".
   function renderTraktir_() {
     const penraktir = $('nama').value;
     const orang = dataAnggota.filter(n => n !== KAS_NAMA && n !== penraktir);
-    if (!dataAnggota.includes(ADMIN_NAMA)) orang.push(ADMIN_NAMA);
+    if (!dataAnggota.includes(ADMIN_NAMA) && penraktir !== ADMIN_NAMA) orang.push(ADMIN_NAMA);
     [...traktirPilih.keys()].forEach(n => { if (!orang.includes(n)) traktirPilih.delete(n); });
-    $('traktirChips').innerHTML = orang.map(n =>
-      `<button type="button" class="traktir-chip" data-nama="${esc(n)}" aria-pressed="${traktirPilih.has(n)}">${esc(n)}${n === ADMIN_NAMA ? ' <small>admin</small>' : ''}</button>`
-    ).join('');
+    const dosa = {};
+    (dataLeaderboard || []).forEach(o => { dosa[o.nama] = o.dosa || 0; });
+    const top = new Set(orang.filter(n => n !== ADMIN_NAMA)
+      .sort((a, b) => (dosa[b] || 0) - (dosa[a] || 0)).slice(0, SERING_MAKS));
+    if (orang.includes(ADMIN_NAMA)) top.add(ADMIN_NAMA);
+    const chip = n => `<button type="button" class="traktir-chip" data-nama="${esc(n)}" aria-pressed="${traktirPilih.has(n)}">` +
+      `${esc(n)}${n === ADMIN_NAMA ? ' <small>admin</small>' : ''}</button>`;
+    const grup = (id, judul, daftar) => daftar.length ? `<details class="traktir-grup" data-grup="${id}"${traktirBuka[id] ? ' open' : ''}>` +
+      `<summary>${judul} <span class="traktir-hit"></span></summary>` +
+      `<div class="traktir-chips">${daftar.map(chip).join('')}` +
+      `<button type="button" class="traktir-semua">Pilih semua</button></div></details>` : '';
+    $('traktirChips').innerHTML =
+      grup('sering', 'Sering transaksi', orang.filter(n => top.has(n))) +
+      grup('lain', 'Lainnya', orang.filter(n => !top.has(n)));
     renderBarisTraktir_();
   }
 
@@ -27,34 +42,42 @@
       `<label><span class="kas-nama">${esc(n)}</span>` +
       `<input type="number" inputmode="numeric" min="0" step="500" data-nama="${esc(n)}" value="${v || ''}" placeholder="0"></label>`
     ).join('');
-    const chip = [...document.querySelectorAll('#traktirChips .traktir-chip')];
-    $('traktirSemua').textContent = chip.length && chip.every(c => traktirPilih.has(c.dataset.nama)) ? 'Batal semua' : 'Pilih semua';
+    // Ringkasan tiap grup (terbaca walau grup terlipat) + label Pilih/Batal semua.
+    document.querySelectorAll('#traktirChips .traktir-grup').forEach(g => {
+      const chip = [...g.querySelectorAll('.traktir-chip')];
+      const n = chip.filter(c => traktirPilih.has(c.dataset.nama)).length;
+      g.querySelector('.traktir-hit').textContent = n ? `${n} dipilih` : `${chip.length} orang`;
+      g.querySelector('.traktir-semua').textContent = n === chip.length ? 'Batal semua' : 'Pilih semua';
+    });
     totalTraktir_();
   }
 
   function totalTraktir_() {
     const total = [...traktirPilih.values()].reduce((a, v) => a + v, 0);
     $('traktirTotal').innerHTML = traktirPilih.size
-      ? `${traktirPilih.size} orang · total <b>${fmt(total)}</b> jadi Pahala yang traktir`
+      ? `${traktirPilih.size} orang · total <b>${fmt(total)}</b>` +
+        (bukanAnggota_($('nama').value) ? ' · tiap orang dapat Dosa (dibayari admin)' : ' jadi Pahala yang traktir')
       : 'Ketuk nama yang ditraktir.';
   }
 
+  $('traktirChips').addEventListener('toggle', e => { traktirBuka[e.target.dataset.grup] = e.target.open; }, true);
   $('traktirChips').addEventListener('click', e => {
+    const semua = e.target.closest('.traktir-semua');
+    if (semua) {
+      const chip = [...semua.parentElement.querySelectorAll('.traktir-chip')];
+      const batal = chip.every(c => traktirPilih.has(c.dataset.nama));
+      chip.forEach(c => {
+        if (batal) traktirPilih.delete(c.dataset.nama);
+        else if (!traktirPilih.has(c.dataset.nama)) traktirPilih.set(c.dataset.nama, traktirSama());
+        c.setAttribute('aria-pressed', !batal);
+      });
+      return renderBarisTraktir_();
+    }
     const c = e.target.closest('.traktir-chip');
     if (!c) return;
     const n = c.dataset.nama;
     if (traktirPilih.has(n)) traktirPilih.delete(n); else traktirPilih.set(n, traktirSama());
     c.setAttribute('aria-pressed', traktirPilih.has(n));
-    renderBarisTraktir_();
-  });
-  $('traktirSemua').addEventListener('click', () => {
-    const chip = [...document.querySelectorAll('#traktirChips .traktir-chip')];
-    const semua = chip.every(c => traktirPilih.has(c.dataset.nama));
-    chip.forEach(c => {
-      if (semua) traktirPilih.delete(c.dataset.nama);
-      else if (!traktirPilih.has(c.dataset.nama)) traktirPilih.set(c.dataset.nama, traktirSama());
-      c.setAttribute('aria-pressed', !semua);
-    });
     renderBarisTraktir_();
   });
   // "Sama untuk semua" menimpa nominal semua yang sudah dipilih.
@@ -80,9 +103,9 @@
     const ket = $('keterangan').value.trim();
     const nama = [...traktirPilih.keys()];
     const total = [...traktirPilih.values()].reduce((a, v) => a + v, 0);
-    const items = [...traktirPilih].filter(([n]) => !(n === ADMIN_NAMA && !dataAnggota.includes(n))).map(([n, v]) =>
+    const items = [...traktirPilih].filter(([n]) => !bukanAnggota_(n)).map(([n, v]) =>
       ({ nama: n, tipe: 'Dosa', nominal: v, tanpaInfaq: true, keterangan: 'Ditraktir ' + penraktir + (ket ? ': ' + ket : '') }));
-    items.push({ nama: penraktir, tipe: 'Pahala', nominal: total,
+    if (!bukanAnggota_(penraktir)) items.push({ nama: penraktir, tipe: 'Pahala', nominal: total,
       keterangan: 'Traktir ' + nama.join(', ') + (ket ? ': ' + ket : '') });
     const saldoSebelum = saldoSaatIni(penraktir);
 
@@ -110,7 +133,7 @@
         selesai();
         toast(`Traktiran ${penraktir} untuk ${nama.length} orang (${fmt(total)}) tersimpan ✓`, 'ok');
         playCoinBurst();
-        umumkanPahala(saldoSebelum, total);
+        if (!bukanAnggota_(penraktir)) umumkanPahala(saldoSebelum, total);
         const r = btn.getBoundingClientRect();
         moneyRain(r.left + r.width / 2, r.top + r.height / 2);
       })
