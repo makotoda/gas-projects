@@ -1,16 +1,16 @@
 /**
- * KODOMO — penjemputan otomatis invoice GrabFood dari Gmail pemilik skrip.
+ * KODOMO — invoice GrabFood dari Gmail pemilik skrip.
  *
- * Pemicu terjadwal (Senin–Kamis pukul 15.00 WIB, lihat INVOICE_JADWAL) dan
- * tombol "Ambil invoice Grab" di Kodomo mencari email "Your Grab E-Receipt" dari
- * no-reply@grab.com, membaca TEKS email lewat Gemini (Pesanan.js →
- * bacaInvoiceGemini_), lalu menyimpannya sebagai pesanan 'menunggu' — sama
- * persis seperti unggah screenshot manual, termasuk pemeriksaan keseimbangan
- * dan penolakan Pesanan ID ganda. Admin tinggal membagi di Kodomo.
+ * Tombol "Ambil invoice Grab" = SCREENING (screeningInvoice): ringkasan receipt
+ * "Your Grab E-Receipt" tanpa Gemini; admin memilih Abaikan atau Detail (urai
+ * regex → InvoiceRegex.js, Gemini hanya bila tak seimbang). Hasilnya pesanan
+ * 'menunggu' — sama seperti unggah screenshot manual, termasuk pemeriksaan
+ * keseimbangan dan penolakan Pesanan ID ganda.
  *
- * SEKALI SAJA, dari editor Apps Script: jalankan pasangPemicuInvoice() dan
- * setujui izin Gmail. Email yang datang SEBELUM itu sengaja tidak diambil,
- * supaya order lama yang sudah dicatat lewat struk tidak muncul lagi.
+ * Impor otomatis terjadwal (Sen–Kam 15.00) DIMATIKAN sejak Des 2026; pemicu lama
+ * melepas diri sendiri (lihat jemputInvoiceGmail). jemputInvoiceGmail tanpa
+ * pemicu masih dipakai tombol "Baca ulang" invoice yang gagal dibaca.
+ * Email yang datang sebelum INVOICE_GMAIL_MULAI tidak pernah diambil.
  *
  * Hanya MEMBACA Gmail. Email tidak diberi label, dipindah, atau dihapus;
  * yang sudah diproses dicatat (ID pesan) di Script Properties.
@@ -255,13 +255,17 @@ function lepasPemicuInvoice() {
  * Dipanggil pemicu (atau manual dari editor untuk mencoba). Balikan ringkasan
  * { baru, dilewati, gagal, ditunda, luarJam } — juga tercatat di log Executions.
  */
-function jemputInvoiceGmail() {
-  const props = PropertiesService.getScriptProperties();
-  // Migrasi diam-diam: pemicu versi lama (mis. tiap 10 menit) memasang jadwal
-  // terbaru lalu terhapus sendiri, tanpa admin perlu membuka editor lagi.
-  if (props.getProperty(INVOICE_PROP_JADWAL) !== INVOICE_JADWAL_VERSI) {
-    try { pasangPemicuInvoice(); } catch (e) { console.warn('Gagal memperbarui jadwal: ' + e.message); }
+function jemputInvoiceGmail(e) {
+  // Impor otomatis terjadwal DIMATIKAN (Des 2026): semua receipt kini lewat
+  // screening + Abaikan/Detail di tombol "Ambil invoice Grab". Pemicu lama yang
+  // masih terpasang melepas dirinya sendiri di sini tanpa mengimpor apa pun.
+  // (Migrasi "pasang ulang jadwal" lama sengaja dibuang — ia akan menghidupkannya lagi.)
+  if (e && e.triggerUid) {
+    lepasPemicuInvoice();
+    console.log('jemputInvoiceGmail: pemicu terjadwal dilepas, impor otomatis dimatikan.');
+    return { baru: 0, dilewati: 0, gagal: 0, ditunda: 0, luarJam: 0 };
   }
+  const props = PropertiesService.getScriptProperties();
   const mulaiStr = props.getProperty(INVOICE_PROP_MULAI);
   const mulai = mulaiStr ? new Date(mulaiStr) : new Date();
   let terproses = [];
