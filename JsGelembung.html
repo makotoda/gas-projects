@@ -249,7 +249,7 @@
     renderDetailGb_(st);
     const det = st.container.querySelector('.bb-detail');
     if (expandTerbuka && det.getBoundingClientRect().top > window.innerHeight - 120) {
-      det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      gulirKe_(det, 'nearest');
     }
   }
 

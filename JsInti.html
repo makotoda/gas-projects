@@ -29,6 +29,28 @@
   /** Ikon garis dari sprite di BodyUtama (#ik-nama). */
   const ikon = n => '<svg class="ik" aria-hidden="true"><use href="#ik-' + n + '"/></svg>';
 
+  /**
+   * Gulir ke elemen tanpa ikut menggulir halaman induk. scrollIntoView merambat
+   * ke frame induk: di embed Google Sites halaman Sites ikut tergeser dan muncul
+   * ruang putih di bawah embed (tetap begitu sampai digulir balik). Jadi gulir
+   * dokumen ini sendiri; perambatan hanya dipakai kalau dokumen ini memang tak
+   * bisa digulir (embed setinggi isi di HP — satu-satunya cara menampakkan elemen).
+   * block: 'start' | 'center' | 'nearest'.
+   */
+  function gulirKe_(el, block) {
+    const doc = document.scrollingElement || document.documentElement;
+    if (doc.scrollHeight <= window.innerHeight + 1) {
+      el.scrollIntoView({ behavior: 'smooth', block: block });
+      return;
+    }
+    const r = el.getBoundingClientRect(), h = window.innerHeight;
+    let dy;
+    if (block === 'center') dy = r.top + r.height / 2 - h / 2;
+    else if (block === 'nearest') dy = r.top < 0 ? r.top - 12 : r.bottom > h ? Math.min(r.bottom - h + 12, r.top - 12) : 0;
+    else dy = r.top - 12;
+    if (dy) window.scrollTo({ top: window.scrollY + dy, behavior: 'smooth' });
+  }
+
   /* ---- Efek angka berjalan (count-up) ----
      Setiap angka dianimasikan dari nilai render sebelumnya (atau 0 saat
      muat pertama) ke nilai baru, di-key per elemen supaya render ulang

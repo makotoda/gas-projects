@@ -97,7 +97,7 @@
 
     if (target) {
       target.classList.add('tutorial-highlight');
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      gulirKe_(target, 'start');
     }
 
     setTimeout(() => {
@@ -182,7 +182,7 @@
       // luar layar HP. 'center' selalu menggulir, dan gulirannya merambat
       // ke frame induk saat halaman di-embed.
       if (reveal && !target) {
-        tooltip.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        gulirKe_(tooltip, 'center');
       }
       return;
     }

@@ -19,6 +19,10 @@
     position: fixed;
     z-index: 10002;
     width: 320px;
+    /* Embed Sites bisa cuma ~500px tinggi; langkah ber-teks panjang (Catat Amalan)
+       dulu melewati layar dan tombol Lanjut tak terjangkau. */
+    max-height: calc(100vh - 20px);
+    overflow-y: auto;
     /* Latar nyaris pekat, BUKAN var(--glass-strong) (putih 9% di tema gelap).
        Kaca setipis itu hanya terbaca kalau backdrop-filter hidup, padahal di
        layar sentuh blur dimatikan permanen (lihat aturan di awal berkas) —
