@@ -231,8 +231,8 @@ Checklist di bawah tetap perlu untuk perubahan **server**, karena menyentuh shee
 3. Simpan entri "Dosa" → saldo turun, bukan naik.
 4. Simpan "Transfer" → **dua** baris masuk sheet `Transaksi` (Dosa pengirim + Pahala
    penerima), kedua saldo berubah benar, dan transfer ke diri sendiri ditolak di klien.
-   Simpan "Traktir" (A traktir B & C) → satu `submitAmalanBatch`: Dosa B, Dosa C (tanpa infaq
-   otomatis), dan Pahala A sebesar totalnya; A tidak muncul di chip. Admin Mako (bukan anggota sheet): ditraktir → hanya menambah Pahala A; mentraktir → hanya Dosa yang ditraktir.
+   Simpan "Traktir" (A traktir B & C) → satu `submitAmalanBatch`: Dosa B, Dosa C (infaq
+   otomatis tetap dipotong, sama seperti struk), dan Pahala A sebesar totalnya; A tidak muncul di chip. Admin Mako (bukan anggota sheet): ditraktir → hanya menambah Pahala A; mentraktir → hanya Dosa yang ditraktir.
 5. Simpan dengan nominal 0/kosong → ditolak di klien (toast) DAN verifikasi ulang di server
    dengan memanggil `submitAmalan` langsung dari editor Apps Script memakai payload buruk —
    pemeriksaan klien bukan penjaga sesungguhnya.

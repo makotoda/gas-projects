@@ -381,10 +381,10 @@ const cek = (nama, syarat, detail) => {
   await page.click('#submitBtn');
   const rpcTr = await page.evaluate(() => window.__rpc);
   const harap = [
-    { nama: 'Jana', tipe: 'Dosa', nominal: 20000, tanpaInfaq: true, keterangan: 'Ditraktir Ochi: kopi' },
-    { nama: 'Kumala', tipe: 'Dosa', nominal: 15000, tanpaInfaq: true, keterangan: 'Ditraktir Ochi: kopi' },
+    { nama: 'Jana', tipe: 'Dosa', nominal: 20000, keterangan: 'Ditraktir Ochi: kopi' },
+    { nama: 'Kumala', tipe: 'Dosa', nominal: 15000, keterangan: 'Ditraktir Ochi: kopi' },
     { nama: 'Ochi', tipe: 'Pahala', nominal: 45000, keterangan: 'Traktir Jana, Kumala, Mako: kopi' }];
-  cek('traktir: satu submitAmalanBatch (Dosa tanpa infaq, admin tanpa Dosa, Pahala total)',
+  cek('traktir: satu submitAmalanBatch (Dosa ditraktir, admin tanpa Dosa, Pahala total)',
     rpcTr && rpcTr.fn === 'submitAmalanBatch' && JSON.stringify(rpcTr.args[0]) === JSON.stringify(harap), JSON.stringify(rpcTr && rpcTr.args));
   await page.waitForTimeout(300);
   cek('traktir: pilihan dikosongkan setelah tersimpan', (await page.$$('#traktirBaris input')).length === 0);
@@ -398,7 +398,7 @@ const cek = (nama, syarat, detail) => {
   const rpcMk = await page.evaluate(() => window.__rpc);
   cek('traktir: Mako mentraktir → hanya Dosa yang ditraktir',
     rpcMk.fn === 'submitAmalanBatch' && JSON.stringify(rpcMk.args[0]) ===
-    JSON.stringify([{ nama: 'Ochi', tipe: 'Dosa', nominal: 12000, tanpaInfaq: true, keterangan: 'Ditraktir Mako: kopi' }]), JSON.stringify(rpcMk.args));
+    JSON.stringify([{ nama: 'Ochi', tipe: 'Dosa', nominal: 12000, keterangan: 'Ditraktir Mako: kopi' }]), JSON.stringify(rpcMk.args));
   await page.waitForTimeout(300);
   // Nama halaman di-set SETELAH masuk mode Traktir → langsung jadi yang traktir.
   await page.selectOption('#nama', '');

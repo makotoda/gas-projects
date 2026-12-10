@@ -75,6 +75,7 @@ const DEFAULT_ANGGOTA = [
  * akan mengubah aturan cakupan variabel antar potongan.
  */
 function doGet() {
+  try { infaqTraktirSusulan_(); } catch (e) { console.error('infaqTraktirSusulan_', e); }
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
     .setTitle('Kodomo — Pencatat Amalan')

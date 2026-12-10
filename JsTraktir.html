@@ -104,7 +104,7 @@
     const nama = [...traktirPilih.keys()];
     const total = [...traktirPilih.values()].reduce((a, v) => a + v, 0);
     const items = [...traktirPilih].filter(([n]) => !bukanAnggota_(n)).map(([n, v]) =>
-      ({ nama: n, tipe: 'Dosa', nominal: v, tanpaInfaq: true, keterangan: 'Ditraktir ' + penraktir + (ket ? ': ' + ket : '') }));
+      ({ nama: n, tipe: 'Dosa', nominal: v, keterangan: 'Ditraktir ' + penraktir + (ket ? ': ' + ket : '') }));
     if (!bukanAnggota_(penraktir)) items.push({ nama: penraktir, tipe: 'Pahala', nominal: total,
       keterangan: 'Traktir ' + nama.join(', ') + (ket ? ': ' + ket : '') });
     const saldoSebelum = saldoSaatIni(penraktir);
