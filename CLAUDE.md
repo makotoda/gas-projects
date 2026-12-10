@@ -27,7 +27,7 @@ Repo ini diedit dari banyak tempat. Actions men-deploy setiap push ke `main`, ja
 | `Code.js` | konstanta bersama, `doGet` + `include`, `setupSheets`, `getSheet_`, `getAnggota`, helper foto & nominal |
 | `Amalan.js` | `submitAmalan`, `submitAmalanBatch`, baris infaq KAS otomatis |
 | `Dasbor.js` | `getDashboardData` + `deretHarian_` (deret grafik) |
-| `Resto.js` | deteksi nama resto, statistik harga, cache sheet `Resto`, `refreshResto`/`tambahResto`/`hapusResto`/`debugResto` |
+| `Resto.js` | deteksi nama resto, statistik harga (80% data tengah), cache sheet `Resto`, `refreshResto`/`adminHitungResto`/`tambahResto`/`hapusResto`/`debugResto` |
 | `Struk.js` | baca struk/bukti transfer via Gemini + alias nama OCR |
 | `Laporan.js` | `getLaporanBulanan` |
 | `Kopdos.js` | katalog belanja (`KATALOG_KOPDOS`) + `submitBelanja` |
@@ -56,7 +56,7 @@ Repo ini diedit dari banyak tempat. Actions men-deploy setiap push ke `main`, ja
 | `JsAplikasi` | `render(data)` + submit form |
 | `JsKopdos` / `JsStruk` / `JsLaporan` | katalog belanja, upload & review struk, penyusunan PDF |
 | `JsPesanan` + `StylePesanan` | Pesanan Masuk: unggah invoice Grab / struk GoFood, layar bagi (ketuk orang → ketuk menu) |
-| `JsAdmin` + `StyleAdmin` | Mode Admin (🔐 di header): daftar top-up 30 hari, tandai terkonfirmasi email, Setujui/Tolak |
+| `JsAdmin` + `StyleAdmin` | Mode Admin (🔐 di header): daftar top-up 30 hari, tandai terkonfirmasi email, Setujui/Tolak, tombol hitung ulang harga resto |
 | `JsTema` | siklus tema + hujan bendera |
 | `JsEfek` | trail kursor, hujan uang, pemutar suara (`playSfx`; `SFX_ALIAS` untuk ganti klip musiman, kini kosong) |
 | `JsAyat` / `JsMuatAwal` / `JsTutorial` / `JsLogo3D` | pita ayat, panggilan dasbor pertama, tur, logo 3D |
@@ -182,8 +182,10 @@ samakan gaya dengan kode sekitarnya secara manual.
   bukan `leaderboard`), di bawah itu daftar peringkat berhalaman.
 - **Daftar resto adalah cache, tidak dihitung ulang tiap load.** Diperbarui hanya saat ada
   transaksi Dosa yang cocok dengan resto yang SUDAH terdaftar, atau `refreshResto()` manual.
-  Resto baru (<10 transaksi) sengaja tidak muncul sendiri; pakai `debugResto()` sebelum
-  menyetel `RESTO_MIN_TRX`/`RESTO_MAD_K`. Nama resto ditebak dari `Keterangan` — salah
+  Resto baru (<10 transaksi) sengaja tidak muncul sendiri. Hitung ulang manual: tombol di
+  Mode Admin (`adminHitungResto`) atau `refreshResto()`. Harga = rata-rata 80% transaksi tengah
+  (`RESTO_PORSI_TENGAH`, buang ujung termurah & termahal sama banyak); `debugResto()` untuk
+  melihat sebarannya. Nama resto ditebak dari `Keterangan` — salah
   tangkap itu wajar, buang dengan `hapusResto('nama')`.
 - **Web app berjalan sebagai pemilik deployment untuk SEMUA pengunjung**
   (`executeAs: USER_DEPLOYING` + `access: ANYONE_ANONYMOUS`). Tidak ada login; tidak ada

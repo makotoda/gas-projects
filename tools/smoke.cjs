@@ -333,6 +333,13 @@ const cek = (nama, syarat, detail) => {
   cek('tanda "Menyimpan…" hilang & status disetujui manual',
     !/Menyimpan/.test(await page.textContent('#admDaftar')) && /Disetujui manual/.test(await page.textContent('#admDaftar')));
   await page.evaluate(() => { window.__tunda = 0; });
+  // Hitung ulang harga resto dari Mode Admin (Resto.js → adminHitungResto)
+  await page.evaluate(data => { window.__rpc = null; window.__balas = { adminHitungResto: { jumlah: 1, data } }; }, DATA);
+  await page.click('#admResto');
+  await page.waitForTimeout(200);
+  const rpcResto = await page.evaluate(() => window.__rpc);
+  cek('tombol "Hitung ulang" harga resto memanggil adminHitungResto(pin)',
+    rpcResto && rpcResto.fn === 'adminHitungResto' && rpcResto.args[0] === '246810', JSON.stringify(rpcResto));
 
   // Traktir: chip nama (tanpa yang traktir & KAS), nominal sama + ubah per orang,
   // satu submitAmalanBatch: Dosa tiap yang ditraktir + Pahala total yang traktir.

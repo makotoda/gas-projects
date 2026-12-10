@@ -65,6 +65,23 @@
   .adm-tolak { color: var(--muted); background: none; border: 1px solid var(--border); }
   .adm-tolak.yakin { color: #fff; background: var(--rose); border-color: var(--rose); }
 
+  .adm-alat {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 14px; padding: 12px 14px;
+    background: var(--glass);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+  }
+  .adm-alat b { display: block; font-size: 13.5px; }
+  .adm-alat small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+  .adm-alat button {
+    flex: none; padding: 7px 14px;
+    font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text);
+    background: var(--glass-strong); border: 1px solid var(--border); border-radius: 999px;
+    cursor: pointer;
+  }
+  .adm-alat button:disabled { opacity: .6; cursor: wait; }
+
   .adm-aksi { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
   .adm-aksi button {
     padding: 6px 2px;

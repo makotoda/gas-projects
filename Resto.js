@@ -1,6 +1,6 @@
 /**
  * KODOMO — infografis harga rata-rata resto (deteksi nama dari Keterangan,
- * pembuangan transaksi borongan, cache di sheet Resto).
+ * rata-rata 80% data tengah, cache di sheet Resto).
  *
  * Bagian dari proyek Kodomo — semua berkas .gs berbagi satu namespace global,
  * jadi fungsi & konstanta di sini bisa dipanggil dari berkas lain apa adanya.
@@ -15,18 +15,20 @@
  * → buang kata pengisi → kelompokkan varian yang mirip → resto = kelompok
  * yang cukup sering muncul (>= RESTO_MIN_TRX transaksi).
  *
- * Harga rata-rata dihitung SETELAH membuang transaksi borongan (satu
- * transaksi berisi banyak menu) memakai median + MAD, bukan rata-rata +
- * simpangan baku: dengan sampel ~10 transaksi, satu nilai borongan yang
- * ekstrem ikut menggeser rata-rata dan simpangan bakunya sendiri sehingga
- * outlier justru lolos. Median & MAD kebal terhadap itu.
+ * Harga rata-rata = rata-rata 80% transaksi yang paling dekat ke tengah
+ * (median): nominal diurutkan, lalu 10% termurah dan 10% termahal dibuang
+ * (porsi RESTO_PORSI_TENGAH). Ujung bawah biasanya titip/kurang bayar,
+ * ujung atas borongan (satu transaksi banyak menu). Sengaja simetris &
+ * selalu memakai mayoritas data — aturan lama (MAD + "≤1,5× termurah")
+ * kadang hanya menyisakan 2 dari 50 transaksi.
  *
  * Pembaruan:
  * - OTOMATIS (di dalam submitAmalan/submitAmalanBatch) hanya kalau
  *   keterangan yang baru masuk cocok dengan resto yang SUDAH ada di sheet.
- * - MANUAL untuk resto baru: jalankan refreshResto() dari editor Apps
- *   Script (Run > refreshResto), atau tambahResto('nama') untuk memaksa
- *   sebuah resto masuk daftar walau transaksinya belum 10.
+ * - MANUAL untuk resto baru: tombol "Hitung ulang harga resto" di Mode
+ *   Admin (adminHitungResto), atau refreshResto() dari editor Apps Script;
+ *   tambahResto('nama') memaksa sebuah resto masuk daftar walau
+ *   transaksinya belum 10.
  * ===================================================================== */
 
 const SHEET_RESTO = 'Resto';
@@ -36,13 +38,9 @@ const SHEET_RESTO = 'Resto';
  *  (termasuk hasil tambahResto) tetap dipertahankan walau di bawah ambang. */
 const RESTO_MIN_TRX = 10;
 
-/** Ambang outlier: buang nominal yang jaraknya > K x MAD dari median.
- *  K = 3 kira-kira setara "3 simpangan baku" versi tahan-outlier. Setel di
- *  sini setelah melihat sebaran asli lewat debugResto(). */
-const RESTO_MAD_K = 3;
-
-/** Lebar band minimal sebagai pecahan median (lihat statistikResto_). */
-const RESTO_BAND_MIN = 0.35;
+/** Porsi transaksi yang dipakai, diambil dari tengah urutan nominal (sisanya
+ *  dibuang sama banyak dari ujung termurah & termahal). 0.8 = 80%. */
+const RESTO_PORSI_TENGAH = 0.8;
 
 /** Kata pengisi di awal/akhir keterangan yang bukan bagian nama resto. */
 const RESTO_STOPWORD = [
@@ -151,36 +149,25 @@ function median_(arrTerurut) {
 }
 
 /**
- * Nominal satu resto → statistik harga sekali makan, tanpa transaksi borongan.
- * Buang nilai yang |v - median| > K x MAD. Kalau MAD = 0 (nominal seragam),
- * pakai batas ±50% median. Kalau sisanya < 3, pakai semua — lebih baik angka
- * kasar daripada rata-rata dari 1-2 data.
+ * Nominal satu resto → statistik harga sekali makan dari 80% data tengah.
+ * n = 10 → dipakai 8 (buang 1 termurah + 1 termahal); n = 4 → dipakai 4
+ * (ceil 3,2); bila sisa buangan ganjil, ujung atas dibuang satu lebih banyak
+ * — transaksi borongan lebih sering daripada yang terlalu murah.
  */
 function statistikResto_(nominals) {
   const s = nominals.slice().sort((a, b) => a - b);
-  const med = median_(s);
-  const dev = s.map(v => Math.abs(v - med)).sort((a, b) => a - b);
-  const mad = median_(dev);
-  // Lantai band: MAD bisa nyaris 0 kalau banyak nominal kembar (split tagihan
-  // rata), dan 3 x MAD lantas membuang harga yang masih sangat wajar. Band
-  // minimal +-35% median menjaga itu tanpa melonggarkan kasus normal.
-  const batas = Math.max(RESTO_MAD_K * mad, med * RESTO_BAND_MIN);
-  let pakai = s.filter(v => Math.abs(v - med) <= batas);
-  if (pakai.length < 3) pakai = s.slice();
-  
-  // Jika ada harga yang > 1.5x harga termurah, abaikan
-  const termurah = pakai[0];
-  pakai = pakai.filter(v => v <= 1.5 * termurah);
-  
+  const n = s.length;
+  const k = Math.max(1, Math.ceil(n * RESTO_PORSI_TENGAH - 1e-9));
+  const awal = Math.floor((n - k) / 2);
+  const pakai = s.slice(awal, awal + k);
   const total = pakai.reduce((a, b) => a + b, 0);
-  const rata = total / pakai.length;
-  
   return {
-    jumlah: s.length,
+    jumlah: n,
     dipakai: pakai.length,
-    rata: Math.round(rata),
-    min: pakai[0],
-    max: pakai[pakai.length - 1]
+    rata: Math.round(total / (pakai.length || 1)),
+    median: Math.round(median_(s)),
+    min: pakai[0] || 0,
+    max: pakai[pakai.length - 1] || 0
   };
 }
 
@@ -263,7 +250,7 @@ function bacaSheetResto_() {
 }
 
 const RESTO_HEADER = ['Nama Resto', 'Kunci', 'Varian Keterangan', 'Jumlah Transaksi',
-  'Dipakai (tanpa borongan)', 'Rata-rata', 'Termurah', 'Termahal', 'Terakhir Update'];
+  'Dipakai (80% tengah)', 'Rata-rata', 'Termurah', 'Termahal', 'Terakhir Update'];
 
 /** Tulis ulang seluruh isi sheet Resto. */
 function tulisSheetResto_(list) {
@@ -293,6 +280,13 @@ function refreshResto(minTrx) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Tombol "Hitung ulang harga resto" di Mode Admin (JsAdmin). Balikan {jumlah, data}. */
+function adminHitungResto(pin) {
+  cekPinAdmin_(pin);
+  const list = refreshResto();
+  return { jumlah: list.length, data: getDashboardData() };
 }
 
 /**
@@ -361,7 +355,7 @@ function perbaruiRestoOtomatis_(ketList) {
 /**
  * Diagnostik — jalankan dari editor Apps Script lalu lihat Execution log.
  * Menampilkan sebaran nominal tiap kandidat resto beserta nilai yang dibuang,
- * untuk menyetel RESTO_MAD_K & RESTO_MIN_TRX dengan data asli.
+ * untuk menyetel RESTO_PORSI_TENGAH & RESTO_MIN_TRX dengan data asli.
  */
 function debugResto() {
   const sheet = getSheet_(SHEET_TRANSAKSI);

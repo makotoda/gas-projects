@@ -165,6 +165,27 @@
     google.script.run.withSuccessHandler(render).getDashboardData();
   }
 
+  // Hitung ulang daftar & harga resto (Resto.js → adminHitungResto) — dulu
+  // hanya bisa lewat editor Apps Script (refreshResto).
+  $('admResto').addEventListener('click', () => {
+    const btn = $('admResto');
+    btn.disabled = true;
+    btn.textContent = 'Menghitung…';
+    const selesai = () => { btn.disabled = false; btn.textContent = 'Hitung ulang'; };
+    google.script.run
+      .withSuccessHandler(res => {
+        selesai();
+        render(res.data);
+        toast(`Harga ${res.jumlah} resto dihitung ulang`, 'ok');
+      })
+      .withFailureHandler(err => {
+        selesai();
+        toast(err.message || 'Gagal menghitung harga resto.', 'err');
+        if (/PIN|admin belum/i.test(err.message || '')) { simpanPinAdm_(''); tampilMasukAdm_(); }
+      })
+      .adminHitungResto(admPin);
+  });
+
   $('admMuat').addEventListener('click', () => muatAdm_(admPin));
   $('admKeluar').addEventListener('click', () => {
     simpanPinAdm_('');
