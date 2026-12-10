@@ -131,6 +131,25 @@ const cek = (nama, syarat, detail) => {
   cek('riwayat: top-up menunggu bertanda',
     (await page.locator('#viewRiwayat .hx-row.menunggu .hx-tunda').count()) === 1);
   cek('tab resto terisi', (await page.locator('#viewResto .resto-item').count()) === 1);
+  // Filter & urutan tab Resto (urut jumlah = transaksi TOTAL, bukan yang dipakai)
+  const urutanResto = () => page.$$eval('#viewResto .resto-item', els => els.map(e => e.dataset.nama).join());
+  await page.evaluate(() => {
+    dataResto = [
+      { nama: 'Bakso', rata: 15000, jumlah: 12, dipakai: 9, min: 1, max: 2 },
+      { nama: 'Ayam', rata: 25000, jumlah: 40, dipakai: 30, min: 1, max: 2 },
+      { nama: 'Kopi', rata: 8000, jumlah: 20, dipakai: 15, min: 1, max: 2 }];
+    restoUrut = 'murah'; restoFilter = ''; renderRestoBoard();
+  });
+  cek('resto: urut harga termurah', (await urutanResto()) === 'Kopi,Bakso,Ayam', await urutanResto());
+  await page.evaluate(() => { const s = document.getElementById('restoUrut'); s.value = 'ramai'; s.dispatchEvent(new Event('change')); });
+  cek('resto: urut transaksi total terbanyak', (await urutanResto()) === 'Ayam,Kopi,Bakso', await urutanResto());
+  await page.evaluate(() => { const s = document.getElementById('restoUrut'); s.value = 'mahal'; s.dispatchEvent(new Event('change')); });
+  cek('resto: urut harga termahal', (await urutanResto()) === 'Ayam,Bakso,Kopi', await urutanResto());
+  await page.evaluate(() => { const s = document.getElementById('restoFilter'); s.value = 'Bakso'; s.dispatchEvent(new Event('change')); });
+  cek('resto: filter satu resto → hanya itu, rincian terbuka',
+    (await urutanResto()) === 'Bakso' && (await page.locator('#viewResto .resto-item.open').count()) === 1);
+  await page.evaluate(() => { const s = document.getElementById('restoFilter'); s.value = ''; s.dispatchEvent(new Event('change')); });
+  cek('resto: kembali ke semua resto', (await page.locator('#viewResto .resto-item').count()) === 3);
 
   // Tema: default Gelap, lalu berputar dua langkah kembali ke awal.
   const kelas = () => page.evaluate(() =>

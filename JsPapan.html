@@ -243,9 +243,21 @@
   }
 
   /* ---- Papan harga rata-rata resto (tab 🍜 Resto) ----
-     Urut termurah dulu (sudah diurutkan server). Angka rata-rata = 80% transaksi
+     Bisa difilter satu resto & diurutkan (harga / jumlah transaksi TOTAL, bukan
+     yang dipakai menghitung harga). Angka rata-rata = 80% transaksi
      terbaru, lalu 80% tengahnya (Resto.js) — rinciannya muncul saat baris diklik. */
   let restoTerbuka = null;
+  // Filter (satu resto / semua) & urutan; urutan diingat per perangkat.
+  let restoFilter = '';
+  let restoUrut = 'murah';
+  try { restoUrut = localStorage.getItem('kodomoRestoUrut') || 'murah'; } catch (e) {}
+  const RESTO_URUT = {
+    murah:  ['Harga termurah',      (a, b) => a.rata - b.rata],
+    mahal:  ['Harga termahal',      (a, b) => b.rata - a.rata],
+    ramai:  ['Transaksi terbanyak', (a, b) => b.jumlah - a.jumlah || a.rata - b.rata],
+    sepi:   ['Transaksi tersedikit', (a, b) => a.jumlah - b.jumlah || a.rata - b.rata]
+  };
+
   function renderRestoBoard() {
     const el = $('viewResto');
     if (!dataResto.length) {
@@ -253,8 +265,24 @@
         'dengan keterangan yang sama sebelum sebuah tempat makan dikenali.</div>';
       return;
     }
+    if (!RESTO_URUT[restoUrut]) restoUrut = 'murah';
+    if (restoFilter && !dataResto.some(o => o.nama === restoFilter)) restoFilter = '';
+    const daftar = dataResto.filter(o => !restoFilter || o.nama === restoFilter)
+      .sort(RESTO_URUT[restoUrut][1]);
+    const namaUrut = dataResto.map(o => o.nama).sort((a, b) => a.localeCompare(b, 'id'));
+    const kontrol = `
+      <div class="resto-kontrol">
+        <select id="restoFilter" aria-label="Filter resto">
+          <option value="">Semua resto (${dataResto.length})</option>
+          ${namaUrut.map(n => `<option value="${esc(n)}"${n === restoFilter ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+        </select>
+        <select id="restoUrut" aria-label="Urutkan">
+          ${Object.keys(RESTO_URUT).map(k =>
+            `<option value="${k}"${k === restoUrut ? ' selected' : ''}>${RESTO_URUT[k][0]}</option>`).join('')}
+        </select>
+      </div>`;
     const maxRata = Math.max(...dataResto.map(o => o.rata), 1);
-    el.innerHTML = dataResto.map((o, i) => {
+    el.innerHTML = kontrol + daftar.map((o, i) => {
       const rank = i + 1;
       const pct = Math.max(4, Math.round(o.rata / maxRata * 100));
       const open = restoTerbuka === o.nama;
@@ -269,7 +297,7 @@
           </div>
           <div>
             <div class="lb-saldo pos" data-resto-rata>${fmt(o.rata)}</div>
-            <div class="lb-sub">${o.dipakai} transaksi</div>
+            <div class="lb-sub">${o.jumlah} transaksi</div>
           </div>
         </div>
         <div class="lb-expand"><div>
@@ -289,6 +317,16 @@
       </div>`;
     }).join('');
 
+    $('restoFilter').addEventListener('change', e => {
+      restoFilter = e.target.value;
+      if (restoFilter) restoTerbuka = restoFilter;   // satu resto → langsung tampilkan rinciannya
+      renderRestoBoard();
+    });
+    $('restoUrut').addEventListener('change', e => {
+      restoUrut = e.target.value;
+      try { localStorage.setItem('kodomoRestoUrut', restoUrut); } catch (err) {}
+      renderRestoBoard();
+    });
     el.querySelectorAll('.resto-item').forEach(item => {
       item.querySelector('.lb-row').addEventListener('click', () => {
         restoTerbuka = restoTerbuka === item.dataset.nama ? null : item.dataset.nama;
@@ -297,7 +335,7 @@
       });
     });
     el.querySelectorAll('[data-resto-rata]').forEach((v, i) =>
-      animasiAngka(v, dataResto[i].rata, 'resto:' + dataResto[i].nama));
+      animasiAngka(v, daftar[i].rata, 'resto:' + daftar[i].nama));
   }
 
   /* ---- Modal leaderboard per statistik (klik kartu Total ...) ---- */

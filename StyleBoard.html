@@ -244,6 +244,13 @@
   }
   .modal-close:hover { color: var(--text); border-color: var(--border); }
   /* Papan resto (tab 🍜 Resto) — memakai ulang .lb-item/.lb-expand */
+  .resto-kontrol { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+  .resto-kontrol select {
+    min-width: 0; padding: 9px 12px;
+    font: inherit; font-size: 13px; color: var(--text);
+    background: var(--glass); border: 1px solid var(--border-soft); border-radius: 12px;
+  }
+  .resto-kontrol select option { color: #111; }
   .resto-ikon {
     width: 34px; height: 34px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
