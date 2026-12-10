@@ -15,9 +15,9 @@
  * → buang kata pengisi → kelompokkan varian yang mirip → resto = kelompok
  * yang cukup sering muncul (>= RESTO_MIN_TRX transaksi).
  *
- * Harga rata-rata = rata-rata 80% transaksi yang paling dekat ke tengah
- * (median): nominal diurutkan, lalu 10% termurah dan 10% termahal dibuang
- * (porsi RESTO_PORSI_TENGAH). Ujung bawah biasanya titip/kurang bayar,
+ * Harga rata-rata: ambil 80% transaksi TERBARU, lalu dari situ 80% yang paling
+ * dekat ke tengah (median) — 10% termurah dan 10% termahal dibuang
+ * (porsi RESTO_PORSI_TENGAH, lihat statistikResto_). Ujung bawah biasanya titip/kurang bayar,
  * ujung atas borongan (satu transaksi banyak menu). Sengaja simetris &
  * selalu memakai mayoritas data — aturan lama (MAD + "≤1,5× termurah")
  * kadang hanya menyisakan 2 dari 50 transaksi.
@@ -148,17 +148,24 @@ function median_(arrTerurut) {
   return n % 2 ? arrTerurut[t] : (arrTerurut[t - 1] + arrTerurut[t]) / 2;
 }
 
+/** ceil(n × porsi), minimal 1 — epsilon menahan galat float (0.8 × 15 = 12.000…02). */
+const porsiResto_ = n => Math.max(1, Math.ceil(n * RESTO_PORSI_TENGAH - 1e-9));
+
 /**
- * Nominal satu resto → statistik harga sekali makan dari 80% data tengah.
- * n = 10 → dipakai 8 (buang 1 termurah + 1 termahal); n = 4 → dipakai 4
- * (ceil 3,2); bila sisa buangan ganjil, ujung atas dibuang satu lebih banyak
- * — transaksi borongan lebih sering daripada yang terlalu murah.
+ * Nominal satu resto (URUT KRONOLOGIS, terlama dulu) → statistik harga sekali
+ * makan, dua tahap:
+ * 1. 80% transaksi TERBARU — harga lama sudah tidak relevan (menu naik harga);
+ * 2. dari situ, 80% yang di TENGAH urutan nominal (buang termurah & termahal
+ *    sama banyak; bila ganjil, ujung atas dibuang satu lebih banyak — transaksi
+ *    borongan lebih sering daripada yang terlalu murah).
+ * n = 10 → 8 terbaru → dipakai 7 (buang 1 termahal, ceil 6,4 = 7).
  */
 function statistikResto_(nominals) {
-  const s = nominals.slice().sort((a, b) => a - b);
-  const n = s.length;
-  const k = Math.max(1, Math.ceil(n * RESTO_PORSI_TENGAH - 1e-9));
-  const awal = Math.floor((n - k) / 2);
+  const n = nominals.length;
+  const terbaru = nominals.slice(n - porsiResto_(n));
+  const s = terbaru.slice().sort((a, b) => a - b);
+  const k = porsiResto_(s.length);
+  const awal = Math.floor((s.length - k) / 2);
   const pakai = s.slice(awal, awal + k);
   const total = pakai.reduce((a, b) => a + b, 0);
   return {
@@ -183,7 +190,9 @@ function pindaiResto_(minTrx, kunciWajib) {
 
   // 1. Kumpulkan varian keterangan: kunci → { label mentah terpopuler, nominal[] }
   const varian = {};
-  rows.forEach(r => {
+  // nominal disimpan bersama nomor barisnya: sheet Transaksi ditulis berurutan
+  // waktu, jadi nomor baris = urutan kronologis (dipakai "80% terbaru").
+  rows.forEach((r, i) => {
     const [, , tipe, nominal, ket] = r;
     if (tipe !== 'Dosa') return;                 // beli makan selalu tercatat Dosa
     const val = Number(nominal) || 0;
@@ -191,7 +200,7 @@ function pindaiResto_(minTrx, kunciWajib) {
     const kunci = normalisasiResto_(ket);
     if (!kunci) return;
     if (!varian[kunci]) varian[kunci] = { kunci: kunci, nominals: [] };
-    varian[kunci].nominals.push(val);
+    varian[kunci].nominals.push({ i: i, v: val });
   });
 
   // 2. Gabungkan varian yang mirip — varian tersering jadi induk kelompok.
@@ -216,7 +225,7 @@ function pindaiResto_(minTrx, kunciWajib) {
     .filter(g => g.nominals.length >= ambang ||
       wajib.some(w => g.varian.indexOf(w) >= 0 || restoMirip_(g.kunci, w)))
     .map(g => {
-      const st = statistikResto_(g.nominals);
+      const st = statistikResto_(g.nominals.slice().sort((a, b) => a.i - b.i).map(x => x.v));
       return {
         nama: judulResto_(g.kunci), kunci: g.kunci, varian: g.varian.join(' | '),
         jumlah: st.jumlah, dipakai: st.dipakai,
@@ -250,7 +259,7 @@ function bacaSheetResto_() {
 }
 
 const RESTO_HEADER = ['Nama Resto', 'Kunci', 'Varian Keterangan', 'Jumlah Transaksi',
-  'Dipakai (80% tengah)', 'Rata-rata', 'Termurah', 'Termahal', 'Terakhir Update'];
+  'Dipakai (80% terbaru, 80% tengah)', 'Rata-rata', 'Termurah', 'Termahal', 'Terakhir Update'];
 
 /** Tulis ulang seluruh isi sheet Resto. */
 function tulisSheetResto_(list) {

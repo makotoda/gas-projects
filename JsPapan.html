@@ -243,8 +243,8 @@
   }
 
   /* ---- Papan harga rata-rata resto (tab 🍜 Resto) ----
-     Urut termurah dulu (sudah diurutkan server). Angka rata-rata = rata-rata
-     80% transaksi tengah (Resto.js) — rinciannya muncul saat baris diklik. */
+     Urut termurah dulu (sudah diurutkan server). Angka rata-rata = 80% transaksi
+     terbaru, lalu 80% tengahnya (Resto.js) — rinciannya muncul saat baris diklik. */
   let restoTerbuka = null;
   function renderRestoBoard() {
     const el = $('viewResto');
@@ -282,7 +282,7 @@
               <div><span>Diperbarui</span><b>${esc(o.update || '-')}</b></div>
             </div>
             <div class="resto-note">${o.jumlah - o.dipakai
-              ? `Rata-rata dari 80% transaksi tengah — ${o.jumlah - o.dipakai} transaksi termurah/termahal tidak ikut dihitung.`
+              ? `Rata-rata dari 80% transaksi terbaru, lalu 80% yang di tengah — ${o.jumlah - o.dipakai} transaksi lama/termurah/termahal tidak ikut dihitung.`
               : 'Semua transaksi ikut dihitung.'}</div>
           </div>
         </div></div>

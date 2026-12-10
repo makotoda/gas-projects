@@ -27,7 +27,7 @@ Repo ini diedit dari banyak tempat. Actions men-deploy setiap push ke `main`, ja
 | `Code.js` | konstanta bersama, `doGet` + `include`, `setupSheets`, `getSheet_`, `getAnggota`, helper foto & nominal |
 | `Amalan.js` | `submitAmalan`, `submitAmalanBatch`, baris infaq KAS otomatis |
 | `Dasbor.js` | `getDashboardData` + `deretHarian_` (deret grafik) |
-| `Resto.js` | deteksi nama resto, statistik harga (80% data tengah), cache sheet `Resto`, `refreshResto`/`adminHitungResto`/`tambahResto`/`hapusResto`/`debugResto` |
+| `Resto.js` | deteksi nama resto, statistik harga (80% terbaru → 80% tengah), cache sheet `Resto`, `refreshResto`/`adminHitungResto`/`tambahResto`/`hapusResto`/`debugResto` |
 | `Struk.js` | baca struk/bukti transfer via Gemini + alias nama OCR |
 | `Laporan.js` | `getLaporanBulanan` |
 | `Kopdos.js` | katalog belanja (`KATALOG_KOPDOS`) + `submitBelanja` |
@@ -183,8 +183,9 @@ samakan gaya dengan kode sekitarnya secara manual.
 - **Daftar resto adalah cache, tidak dihitung ulang tiap load.** Diperbarui hanya saat ada
   transaksi Dosa yang cocok dengan resto yang SUDAH terdaftar, atau `refreshResto()` manual.
   Resto baru (<10 transaksi) sengaja tidak muncul sendiri. Hitung ulang manual: tombol di
-  Mode Admin (`adminHitungResto`) atau `refreshResto()`. Harga = rata-rata 80% transaksi tengah
-  (`RESTO_PORSI_TENGAH`, buang ujung termurah & termahal sama banyak); `debugResto()` untuk
+  Mode Admin (`adminHitungResto`) atau `refreshResto()`. Harga = 80% transaksi TERBARU (urutan baris
+  sheet = kronologis), lalu rata-rata 80% tengahnya (`RESTO_PORSI_TENGAH`, buang ujung termurah &
+  termahal sama banyak); `debugResto()` untuk
   melihat sebarannya. Nama resto ditebak dari `Keterangan` — salah
   tangkap itu wajar, buang dengan `hapusResto('nama')`.
 - **Web app berjalan sebagai pemilik deployment untuk SEMUA pengunjung**
