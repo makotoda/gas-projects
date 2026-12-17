@@ -56,8 +56,8 @@
     const total = [...traktirPilih.values()].reduce((a, v) => a + v, 0);
     $('traktirTotal').innerHTML = traktirPilih.size
       ? `${traktirPilih.size} orang · total <b>${fmt(total)}</b>` +
-        (bukanAnggota_($('nama').value) ? ' · tiap orang dapat Dosa (dibayari admin)' : ' jadi Pahala yang traktir')
-      : 'Ketuk nama yang ditraktir.';
+        (bukanAnggota_($('nama').value) ? ' · tiap orang dapat Dosa (dibayari admin)' : ' jadi Pahala yang nalangin')
+      : 'Ketuk nama yang ditalangin.';
   }
 
   $('traktirChips').addEventListener('toggle', e => { traktirBuka[e.target.dataset.grup] = e.target.open; }, true);
@@ -95,8 +95,8 @@
 
   function simpanTraktir_() {
     const penraktir = $('nama').value;
-    if (!penraktir) return toast('Pilih siapa yang traktir.', 'err');
-    if (!traktirPilih.size) return toast('Ketuk minimal satu nama yang ditraktir.', 'err');
+    if (!penraktir) return toast('Pilih siapa yang nalangin.', 'err');
+    if (!traktirPilih.size) return toast('Ketuk minimal satu nama yang ditalangin.', 'err');
     const kosong = [...traktirPilih].filter(([, v]) => !(v > 0)).map(([n]) => n);
     if (kosong.length) return toast('Isi nominal untuk ' + kosong.join(', ') + '.', 'err');
 
@@ -104,9 +104,9 @@
     const nama = [...traktirPilih.keys()];
     const total = [...traktirPilih.values()].reduce((a, v) => a + v, 0);
     const items = [...traktirPilih].filter(([n]) => !bukanAnggota_(n)).map(([n, v]) =>
-      ({ nama: n, tipe: 'Dosa', nominal: v, keterangan: 'Ditraktir ' + penraktir + (ket ? ': ' + ket : '') }));
+      ({ nama: n, tipe: 'Dosa', nominal: v, keterangan: 'Ditalangin ' + penraktir + (ket ? ': ' + ket : '') }));
     if (!bukanAnggota_(penraktir)) items.push({ nama: penraktir, tipe: 'Pahala', nominal: total,
-      keterangan: 'Traktir ' + nama.join(', ') + (ket ? ': ' + ket : '') });
+      keterangan: 'Talangin ' + nama.join(', ') + (ket ? ': ' + ket : '') });
     const saldoSebelum = saldoSaatIni(penraktir);
 
     const btn = $('submitBtn');
@@ -131,7 +131,7 @@
         $('traktirSama').value = '';
         render(data);
         selesai();
-        toast(`Traktiran ${penraktir} untuk ${nama.length} orang (${fmt(total)}) tersimpan ✓`, 'ok');
+        toast(`Talangan ${penraktir} untuk ${nama.length} orang (${fmt(total)}) tersimpan ✓`, 'ok');
         playCoinBurst();
         if (!bukanAnggota_(penraktir)) umumkanPahala(saldoSebelum, total);
         const r = btn.getBoundingClientRect();

@@ -135,7 +135,7 @@
       const isTraktir = tipeTerpilih === 'Traktir';
       $('traktirField').classList.toggle('show', isTraktir);
       $('nominalField').style.display = isTraktir ? 'none' : '';
-      $('namaLabel').textContent = isTraktir ? 'Yang traktir' : 'Nama';
+      $('namaLabel').textContent = isTraktir ? 'Yang nalangin' : 'Nama';
       // Mode Kas: atur nominal infaq otomatis per orang — nama tunggal,
       // nominal, dan keterangan form tidak relevan, diganti daftar isian nominal.
       const isKas = tipeTerpilih === 'Kas';
@@ -154,7 +154,7 @@
 
   // Label tombol simpan mengikuti mode form
   const labelSubmit = () => tipeTerpilih === 'Kas' ? 'Simpan daftar infaq'
-    : tipeTerpilih === 'Traktir' ? 'Simpan traktiran' : 'Simpan catatan';
+    : tipeTerpilih === 'Traktir' ? 'Simpan talangan' : 'Simpan catatan';
 
   // KAS hanya relevan sebagai pelaku Dosa; disaring dari dropdown Nama
   // untuk Pahala & Transfer (lihat catatan di render()).

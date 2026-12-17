@@ -45,7 +45,7 @@ const RESTO_PORSI_TENGAH = 0.8;
 /** Kata pengisi di awal/akhir keterangan yang bukan bagian nama resto. */
 const RESTO_STOPWORD = [
   'makan', 'mkn', 'mam', 'makanan', 'jajan', 'jajanan', 'beli', 'bayar',
-  'bayarin', 'traktir', 'traktiran', 'ditraktir', 'sarapan', 'brunch',
+  'bayarin', 'talangin', 'ditalangin', 'talangan', 'traktir', 'traktiran', 'ditraktir', 'sarapan', 'brunch',
   'lunch', 'dinner', 'siang', 'malam', 'pagi', 'sore', 'di', 'ke', 'dari',
   'utang', 'hutang', 'split', 'bill', 'tagihan', 'pesan', 'order', 'pesen',
   'gofood', 'grabfood', 'shopeefood', 'delivery', 'takeaway', 'ta', 'nongkrong',

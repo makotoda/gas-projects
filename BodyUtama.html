@@ -113,7 +113,7 @@
       <details class="catat" id="catatLipat">
         <summary>
           <span class="catat-judul">Catat manual</span>
-          <span class="catat-sub">Pahala · Dosa · Transfer · Traktir · Kas</span>
+          <span class="catat-sub">Pahala · Dosa · Transfer · Talangin · Kas</span>
         </summary>
         <div class="catat-isi">
 
@@ -135,7 +135,7 @@
             <button type="button" class="active" data-tipe="Pahala">Pahala</button>
             <button type="button" data-tipe="Dosa">Dosa</button>
             <button type="button" data-tipe="Transfer">Transfer</button>
-            <button type="button" data-tipe="Traktir">Traktir</button>
+            <button type="button" data-tipe="Traktir">Talangin</button>
             <button type="button" data-tipe="Kas">Kas</button>
           </div>
 
@@ -149,7 +149,7 @@
           <!-- Traktir: yang traktir (Nama di atas) dapat Pahala total, tiap yang
                ditraktir dapat Dosa porsinya — lihat JsTraktir. -->
           <div class="tujuan-field traktir-field" id="traktirField">
-            <label id="traktirLabel">Yang ditraktir <span style="font-weight:400">(buka grup, ketuk nama)</span></label>
+            <label id="traktirLabel">Yang ditalangin <span style="font-weight:400">(buka grup, ketuk nama)</span></label>
             <div class="traktir-grupan" id="traktirChips" role="group" aria-labelledby="traktirLabel"></div>
             <div class="kas-list traktir-list">
               <label class="kas-semua"><span class="kas-nama">Sama untuk semua</span>
@@ -166,7 +166,7 @@
             </div>
 
             <label for="keterangan">Keterangan <span style="font-weight:400">(opsional)</span></label>
-            <input type="text" id="keterangan" maxlength="120" placeholder="Contoh: traktir kopi tim">
+            <input type="text" id="keterangan" maxlength="120" placeholder="Contoh: kopi tim">
           </div>
 
           <button class="submit-btn" id="submitBtn">Simpan catatan</button>
@@ -388,7 +388,7 @@
       <input type="text" id="strukKeterangan" maxlength="120" placeholder="Contoh: patungan makan siang">
     </div>
     <div class="lap-field" id="strukTraktirField" style="margin-top:10px">
-      <label for="strukTraktir">Yang traktir <span style="font-weight:400">(opsional — otomatis dapat Pahala sebesar total struk)</span></label>
+      <label for="strukTraktir">Yang nalangin <span style="font-weight:400">(opsional — otomatis dapat Pahala sebesar total struk)</span></label>
       <select id="strukTraktir"><option value="">Tidak ada, bagi rata biasa</option></select>
     </div>
     <button class="submit-btn" id="strukConfirmBtn" type="button" style="margin-top:10px">Simpan semua</button>
