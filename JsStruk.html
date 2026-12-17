@@ -118,7 +118,6 @@
   // 'transfer' = bukti transfer bank (top-up, simpan Pahala untuk pengirim).
   let strukMode = 'struk';
   $('strukBtn').addEventListener('click', () => { strukMode = 'struk'; $('strukFile').click(); });
-  $('buktiBtn').addEventListener('click', () => { strukMode = 'transfer'; $('strukFile').click(); });
   function parseStrukAsync_(base64, mimeType, mode) {
     return new Promise((resolve, reject) => {
       google.script.run
