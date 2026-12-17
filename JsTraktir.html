@@ -109,37 +109,22 @@
       keterangan: 'Talangin ' + nama.join(', ') + (ket ? ': ' + ket : '') });
     const saldoSebelum = saldoSaatIni(penraktir);
 
+    // Simpan di latar belakang: perayaan & form kosong langsung; gagal → pilihan dikembalikan.
     const btn = $('submitBtn');
-    btn.disabled = true;
-    btn.textContent = 'Menyimpan…';
-    const loader = $('loader');
-    if (window.KodomoLogo3D) {
-      loader.classList.add('logo3d');
-      window.KodomoLogo3D.pasang($('loaderLogo'));
-    }
-    loader.classList.add('overlay');
-    loader.classList.remove('hide');
-    const selesai = () => {
-      loader.classList.add('hide');
-      if (window.KodomoLogo3D) window.KodomoLogo3D.keHeader();
-      btn.disabled = false;
-      btn.textContent = labelSubmit();
-    };
+    const cadangan = new Map(traktirPilih);
+    toast(`Talangan ${penraktir} untuk ${nama.length} orang (${fmt(total)}) tersimpan ✓`, 'ok');
+    playCoinBurst();
+    if (!bukanAnggota_(penraktir)) umumkanPahala(saldoSebelum, total);
+    const r = btn.getBoundingClientRect();
+    moneyRain(r.left + r.width / 2, r.top + r.height / 2);
+    traktirPilih.clear();
+    $('traktirSama').value = '';
+    renderTraktir_();
     google.script.run
-      .withSuccessHandler(data => {
-        traktirPilih.clear();
-        $('traktirSama').value = '';
-        render(data);
-        selesai();
-        toast(`Talangan ${penraktir} untuk ${nama.length} orang (${fmt(total)}) tersimpan ✓`, 'ok');
-        playCoinBurst();
-        if (!bukanAnggota_(penraktir)) umumkanPahala(saldoSebelum, total);
-        const r = btn.getBoundingClientRect();
-        moneyRain(r.left + r.width / 2, r.top + r.height / 2);
-      })
+      .withSuccessHandler(render)
       .withFailureHandler(err => {
-        selesai();
-        toast(err.message || 'Gagal menyimpan. Coba lagi.', 'err');
+        if (!traktirPilih.size) { cadangan.forEach((v, n) => traktirPilih.set(n, v)); renderTraktir_(); }
+        toast('Gagal menyimpan talangan ' + penraktir + ': ' + (err.message || 'coba lagi.'), 'err');
       })
       .submitAmalanBatch(items);
   }

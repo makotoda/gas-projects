@@ -123,47 +123,30 @@
     // handler menimpa dataLeaderboard dengan saldo sesudah.
     const saldoSebelum = saldoSaatIni(nama);
 
+    // Simpan di latar belakang (seperti setujui bukti transfer): perayaan &
+    // form langsung siap dipakai lagi; server menyusul. Gagal → nominal
+    // dikembalikan + toast galat.
     const btn = $('submitBtn');
-    btn.disabled = true;
-    btn.textContent = 'Menyimpan…';
-    // Loading overlay dengan logo animasi selama menyimpan; kalau Three.js
-    // siap, logo 3D dipindah ke slot loader (menggantikan K + spinner)
-    const loader = $('loader');
-    if (window.KodomoLogo3D) {
-      loader.classList.add('logo3d');
-      window.KodomoLogo3D.pasang($('loaderLogo'));
-    }
-    loader.classList.add('overlay');
-    loader.classList.remove('hide');
+    const tipe = tipeTerpilih;
+    toast(isKas
+      ? `Nominal infaq tersimpan ✓ (${kasPesertaCount} orang ikut)`
+      : tipe === 'Transfer'
+        ? `Transfer pahala ${fmt(nominal)} dari ${nama} ke ${tujuan} tersimpan ✓`
+        : `${tipe} ${fmt(nominal)} untuk ${nama} tersimpan ✓`, 'ok');
+    playCoinBurst();
+    if (tipe === 'Pahala') umumkanPahala(saldoSebelum, nominal);
+    else playSfx('mantul');
+    const r = btn.getBoundingClientRect();
+    moneyRain(r.left + r.width / 2, r.top + r.height / 2);
+    // Keterangan sengaja TIDAK dikosongkan — biar bisa dipakai lagi.
+    if (!isKas) nominalInput.value = '';
 
     const runner = google.script.run
-      .withSuccessHandler(data => {
-        render(data);
-        loader.classList.add('hide');
-        if (window.KodomoLogo3D) window.KodomoLogo3D.keHeader();
-        toast(isKas
-          ? `Nominal infaq tersimpan ✓ (${kasPesertaCount} orang ikut)`
-          : tipeTerpilih === 'Transfer'
-            ? `Transfer pahala ${fmt(nominal)} dari ${nama} ke ${tujuan} tersimpan ✓`
-            : `${tipeTerpilih} ${fmt(nominal)} untuk ${nama} tersimpan ✓`, 'ok');
-        // Perayaan sukses: krincing koin beruntun + hujan uang dari tombol
-        playCoinBurst();
-        if (tipeTerpilih === 'Pahala') umumkanPahala(saldoSebelum, nominal);
-        else playSfx('mantul');
-        const r = btn.getBoundingClientRect();
-        moneyRain(r.left + r.width / 2, r.top + r.height / 2);
-        nominalInput.value = '';
-        // Keterangan sengaja TIDAK dikosongkan — biar bisa dipakai lagi
-        // untuk catatan berikutnya yang serupa.
-        btn.disabled = false;
-        btn.textContent = labelSubmit();
-      })
+      .withSuccessHandler(render)
       .withFailureHandler(err => {
-        loader.classList.add('hide');
-        if (window.KodomoLogo3D) window.KodomoLogo3D.keHeader();
-        toast(err.message || 'Gagal menyimpan. Coba lagi.', 'err');
-        btn.disabled = false;
-        btn.textContent = labelSubmit();
+        if (!isKas && !nominalInput.value) { nominalInput.value = nominal; nominalInput.dispatchEvent(new Event('input')); }
+        toast('Gagal menyimpan ' + (isKas ? 'nominal infaq' : tipe + ' ' + fmt(nominal) + ' untuk ' + nama) + ': ' +
+          (err.message || 'coba lagi.'), 'err');
       });
     if (isKas) {
       runner.saveInfaqMap(kasInfaqMap);
